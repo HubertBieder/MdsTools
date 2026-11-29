@@ -17,6 +17,7 @@
 | 2026-11-05 | 1.6     | Hubert Bieder/Claude | Nur aktueller Stand: Erledigt-Liste, Dev-Hinweise und mdsPackage entfernt |
 | 2026-11-21 | 1.7     | Hubert Bieder/Claude | `Auf` (woyV26) in CloneAll, auch auf LUNA; WinForms auf dem Mac |
 | 2026-11-26 | 1.8     | Hubert Bieder/Claude | `Auf` auf LUNA nur Spiegel: Änderungen nur auf MARS, PushAll überspringt `Auf` unter macOS |
+| 2026-11-29 | 1.9     | Hubert Bieder/Claude | Windows: `$mdsWoyRoot` (`D:\woySystems`) statt `$mdsWoySrc`/`Bin`/`Run` (MdsTools 8.5) |
 
 ## Inhalt und Abgrenzung
 
@@ -108,15 +109,17 @@ Folgen:
 #### Ausnahme: Auftragsabwicklung (Legacy-Pfade)
 
 Die Auftragsabwicklung (Repo `Auf`) folgt der Trennung Repos/Root **nicht**. Ihre Pfade sind historisch gewachsen,
-es gibt keinen weiteren Rechner damit; sie sind deshalb fest und absolut eingetragen und nur unter Windows gesetzt:
+es gibt keinen weiteren Rechner damit. Der Laufzeit-Root ist deshalb fest und absolut eingetragen und nur unter
+Windows gesetzt; Quellen und `Bin` leitet das Repo aus seinem eigenen Ort ab (`Auf/scripts/Repo.ps1`):
 
-| Variable     | Pfad                 | Bedeutung                                                                     |
-| ------------ | -------------------- | ----------------------------------------------------------------------------- |
-| `$mdsWoySrc` | `C:\woyCode\Auf`     | Quellen                                                                       |
-| `$mdsWoyBin` | `C:\woyCode\Auf\Bin` | Ergebnis des Übersetzens (`mk auf`) – im Repo-Ordner, nicht in Git            |
-| `$mdsWoyRun` | `D:\woySystems\Bin`  | installierte Programme; `D:\woySystems\InstallDir` ist das Ziel des Kopierens |
+| Ort                    | Pfad                 | Bedeutung                                                                    |
+| ---------------------- | -------------------- | ---------------------------------------------------------------------------- |
+| `$RepoRoot` (Repo.ps1) | `C:\woyCode\Auf`     | Quellen                                                                      |
+| `$RepoBin` (Repo.ps1)  | `C:\woyCode\Auf\Bin` | Ergebnis des Übersetzens (`mk auf`) – im Repo-Ordner, nicht in Git           |
+| `$mdsWoyRoot`          | `D:\woySystems`      | Laufzeit-Root: Programme in `Bin`, `InstallDir` ist das Ziel des Kopierens   |
 
-`mk auf` baut daher nach `$mdsWoyBin` und **nicht** nach `$mdsBin`. Alle anderen Repos nutzen `$mdsBin`.
+`mk auf` baut daher nach `$RepoBin` und **nicht** nach `$mdsBin`. Alle anderen Repos nutzen `$mdsBin`.
+`$mdsRoot` (`D:\Root`) und `$mdsWoyRoot` (`D:\woySystems`) sind getrennte Ordner.
 
 ### Gegenüberstellung
 

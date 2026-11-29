@@ -46,6 +46,7 @@
 | 2026-11-08 | 0.40    | Hubert Bieder/Claude | 8.3.5: `go home` nach `~`                                                                 |
 | 2026-11-11 | 0.41    | Hubert Bieder/Claude | 8.3.6: PowerShell-Linie 7.6 (`Update-PowerShell -Last`/`-Version`, `Update-PowerShell7.ps1 -Linie`) |
 | 2026-11-12 | 0.42    | Hubert Bieder/Claude | 8.4.0: `Save-Desktop`/`Restore-Desktop` für Desktop-Symbole, Datei je Rechner (`luna.json`, `mars.json`) |
+| 2026-11-29 | 0.43    | Hubert Bieder/Claude | 8.5.0: Windows: `$mdsWoyRoot` (`D:\woySystems`); `$mdsWoySrc`, `$mdsWoyBin`, `$mdsWoyRun` entfallen |
 | 2026-11-15 | 0.43    | Hubert Bieder/Claude | `$mdsCloud` (iCloud `Documents/Config`), `$mdsWoyShell` (Remote-Shell) und ihre Zeilen in `Show-Mds`; `woyShell.ps1` unter `Modul/Skripte` |
 | 2026-11-15 | 0.44    | Hubert Bieder/Claude | `run mds install`; `run auf update test\|prod`, `run auf copy p` (= SQL-SRV); Remote-Shell in [RemoteShell.md](RemoteShell.md) |
 
@@ -180,14 +181,16 @@ unter macOS, flach unter `C:\woyCode` unter Windows) beschreibt
 ³ `WOYSHELL_CONFIG`, sonst `$mdsCloud/woyshell.json` (wenn `$mdsCloud` existiert), sonst `~/.woy/woyshell.json`.
 `Show-Mds` nennt in der Spalte Quelle auch die eingetragenen Rechner.
 
-Nur unter Windows gibt es zusätzlich die **Legacy-Adressen der Auftragsabwicklung**. Sie sind fest und absolut
-(es gibt keinen weiteren Rechner mit woy), werden nicht umgelenkt und nicht angelegt; unter macOS fehlen sie.
+Nur unter Windows gibt es zusätzlich den **Laufzeit-Root der Auftragsabwicklung**. Er ist fest und absolut
+(es gibt keinen weiteren Rechner mit woy), wird nicht umgelenkt und nicht angelegt; unter macOS fehlt er.
 
-| Variable     | Windows (MARS)       | Bedeutung                                              |
-| ------------ | -------------------- | ------------------------------------------------------ |
-| `$mdsWoySrc` | `C:\woyCode\Auf`     | Quellen der Auftragsabwicklung                         |
-| `$mdsWoyBin` | `C:\woyCode\Auf\Bin` | Binärdaten aus dem Übersetzen (`Auf/scripts/Make.ps1`) |
-| `$mdsWoyRun` | `D:\woySystems\Bin`  | Zielverzeichnis der installierten Programme            |
+| Variable      | Windows (MARS)  | Bedeutung                                                                    |
+| ------------- | --------------- | ---------------------------------------------------------------------------- |
+| `$mdsWoyRoot` | `D:\woySystems` | Laufzeit-Root der Auftragsabwicklung (`Bin`, `Config`, `InstallDir` …)       |
+
+`$mdsWoySrc`, `$mdsWoyBin` und `$mdsWoyRun` gibt es seit 8.5 nicht mehr: Quellen und `Bin` leiten die Repos `Auf` und
+`V27` aus ihrem eigenen Ort ab (`scripts/Repo.ps1`: `$RepoRoot`, `$RepoBin`), die installierten Programme liegen in
+`$mdsWoyRoot\Bin`.
 
 Die Hilfsfunktionen dazu (`Clear-WoyProcess`, `Write-WoyVersionCS`, `Write-DateiListe`) stehen in
 `MdsSkripte/Auftrag.ps1` und werden von `Auf/scripts/Init.ps1` und `Post.ps1` benutzt.
@@ -425,7 +428,7 @@ Mds  MdsTools       2026-11-03 21:53     True PowerShell-Modul MdsTools für die
 `Show-Mds` zeigt eine Kopfzeile (Modulversion, woy-Stand, PowerShell-Version, Betriebssystem) und je Variable eine
 Zeile mit Wert, Quelle und – bei Ordnern – ob der Ordner existiert. Quelle ist `DEV_<NAME>`, wenn eine
 Umgebungsvariable den Ordner umlenkt, sonst `Standard`. Die erste Zeile `System` zeigt, ob man unter Windows oder
-macOS arbeitet. Nur unter Windows folgen am Ende `mdsWoySrc`, `mdsWoyBin` und `mdsWoyRun` (Quelle `Legacy (fest)`).
+macOS arbeitet. Nur unter Windows folgt am Ende `mdsWoyRoot` (Quelle `Legacy (fest)`).
 
 ```text
 *----  MdsTools 8.3.1 | woy 0 | PowerShell 7.6.9 | macOS  -------
@@ -443,9 +446,7 @@ mdsRoot    /Users/hubert/Root            Standard      True
 Unter Windows zusätzlich:
 
 ```text
-mdsWoySrc  C:\woyCode\Auf                Legacy (fest) True
-mdsWoyBin  C:\woyCode\Auf\Bin            Legacy (fest) True
-mdsWoyRun  D:\woySystems\Bin             Legacy (fest) True
+mdsWoyRoot D:\woySystems                 Legacy (fest) True
 ```
 
 Die Zeilen sind Objekte und lassen sich weiterverarbeiten, z. B. `Show-Mds | Where-Object Vorhanden -eq $false`.
@@ -534,15 +535,15 @@ geladen; `$mdsWoy` ist dort `0`. Entwicklungsroot ist `C:\woyCode`, Laufzeit-Roo
 | Betriebssystem | Windows (MARS), `$IsWindows`                                                                           |
 | woy-Stand      | `$mdsWoy` = `26` (Prüfung in Skripten: `if ($mdsWoy -ge 26)`)                                          |
 | Basisordner    | `C:\woyCode` (flach, siehe [MDS-Development.md](MDS-Development.md#windows-mars-flach-unter-cwoycode)) |
-| Legacy-Pfade   | `$mdsWoySrc`, `$mdsWoyBin`, `$mdsWoyRun` (siehe [Globale Variablen](#globale-variablen))               |
+| Laufzeit-Root  | `$mdsWoyRoot` = `D:\woySystems` (siehe [Globale Variablen](#globale-variablen))                        |
 | Anmeldedaten   | `%USERPROFILE%\.woy\woy.env`                                                                           |
 | Server         | TEST-SRV, SQL-SRV, je Freigabe `\\<Server>\woyAufInstall`                                              |
 
 ### Bauen: mk auf
 
-`Auf/scripts/Make.ps1` enthält die Programmtabelle mit den Gruppen unten; die Programme landen absolut in `$mdsWoyBin` (`C:\woyCode\Auf\Bin\<Ordner>`), nicht in `$mdsBin`.
+`Auf/scripts/Make.ps1` enthält die Programmtabelle mit den Gruppen unten; die Programme landen im Repo unter `$RepoBin` (`C:\woyCode\Auf\Bin\<Ordner>`, aus `scripts/Repo.ps1`), nicht in `$mdsBin`.
 
-| Gruppe        | Programme                                             | Ausgabe ($mdsWoyBin\…)   |
+| Gruppe        | Programme                                             | Ausgabe ($RepoBin\…)     |
 | ------------- | ----------------------------------------------------- | ------------------------ |
 | R = Release   | Auf2000V26, TapiServer                                | `Net10`                  |
 | A = Admin     | AdminRDM, AdminControl, woyArtImport, Lizenz, Monitor | `Admin`                  |
@@ -621,12 +622,12 @@ Rechner- und serverbezogene Abläufe liegen als `scripts/_<Name>.ps1` im jeweili
 #### run auf copy – Installationsverzeichnis verteilen
 
 `Auf/scripts/_copy.ps1` kopiert das Deck
-`$mdsWoyBin\UpdateService` (entsteht bei `mk auf`) inkrementell in das `InstallDir` des Ziels. Der erste
+`$RepoBin\UpdateService` (entsteht bei `mk auf`) inkrementell in das `InstallDir` des Ziels. Der erste
 Buchstabe des Ziels reicht.
 
 | Aufruf           | Ziel                                                        |
 | ---------------- | ----------------------------------------------------------- |
-| `run auf copy`   | `D:\woySystems\InstallDir` (lokal auf MARS)                 |
+| `run auf copy`   | `$mdsWoyRoot\InstallDir` (lokal auf MARS)                   |
 | `run auf copy t` | `\\TEST-SRV\woyAufInstall\InstallDir`, dazu `Bin\RepApp`    |
 | `run auf copy s` | `\\SQL-SRV\woyAufInstall\InstallDir`                        |
 | `run auf copy p` | wie `s` (PROD = SQL-SRV)                                    |
@@ -642,7 +643,7 @@ Für Freigaben meldet sich das Skript mit `Get-WoyCredential 'server'` an. Es de
 |                              |                | (`KEEPPID=<PID> OhneDBF`, mit `-MitDatenbank` `Installieren`)                           |
 | `run auf version`            | `_version.ps1` | Version aus `Dateiliste.txt`: Deck, lokal (InstallDir, Config), SQL-SRV, TEST-SRV        |
 | `run auf desktop`            | `_desktop.ps1` | alle Desktop-Verknüpfungen: D@, D0–D5 auf die run-Skripte, C, M, T, S, R auf die         |
-|                              |                | Programme in `$mdsWoyBin`                                                               |
+|                              |                | Programme in `$RepoBin`                                                                 |
 
 `Get-WoyServerShare <t|s|p>` (UNC-Wurzel `\\<Server>\woyAufInstall`, `p` = SQL-SRV) steht in `MdsSkripte/Auftrag.ps1`.
 
@@ -658,7 +659,7 @@ Auf LUNA gibt es das Repo Auf nicht. Dort geht dasselbe mit `test@ -Command 'Upd
 
 #### run auf backup – Repo sichern
 
-`Auf/scripts/_backup.ps1` ruft `Backup-Develop -Force -Verbose` für `$mdsWoySrc` auf: ein vorhandenes
+`Auf/scripts/_backup.ps1` ruft `Backup-Develop -Force -Verbose` für das Repo (`$RepoRoot`) auf: ein vorhandenes
 Tagesarchiv `Auf_yyyyMMdd.zip` wird überschrieben, am Ende stehen Pfad und Größe der Ziel-ZIP.
 
 `Backup-Develop` liefert den **Pfad der Ziel-ZIP**, bei Fehler `$null`. Ohne

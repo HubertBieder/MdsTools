@@ -27,6 +27,7 @@
     1.11.0   2026-11-06  Hubi/Claude   go dev/go home
     1.12.0   2026-11-08  Hubi/Claude   go home -> ~
     1.13.0   2026-11-12  Hubi/Claude   Save-Desktop/Restore-Desktop: Desktop-Symbole (Zuordnung, Bildschirme, Dateiname)
+    1.14.0   2026-11-29  Hubi/Claude   Show-Mds: mdsWoyRoot statt mdsWoySrc/Bin/Run (8.5)
 #>
 
 BeforeAll {
@@ -103,7 +104,7 @@ Describe 'Globale Variablen und Root-Ordner' {
     It 'Show-Mds zeigt Version, woy und alle Ordner mit Quelle' {
         $zeilen = Show-Mds 6>$null
         $soll = @('System', 'mdsVersion', 'mdsWoy', 'mdsRepos', 'mdsRoot', 'mdsBin', 'mdsConfig', 'mdsData', 'mdsLogs', 'mdsTemp', 'mdsCloud', 'mdsWoyShell')
-        if ($IsWindows) { $soll += 'mdsWoySrc', 'mdsWoyBin', 'mdsWoyRun' }
+        if ($IsWindows) { $soll += 'mdsWoyRoot' }
         $zeilen.Variable | Should -Be $soll
         ($zeilen | Where-Object Variable -eq 'System').Wert | Should -Be $(if ($IsWindows) { 'Windows' } elseif ($IsMacOS) { 'macOS' } else { 'Linux' })
         ($zeilen | Where-Object Variable -eq 'mdsVersion').Wert | Should -Be "$mdsVersion"

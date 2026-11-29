@@ -14,6 +14,7 @@
 #   2026-11-05  Hubi/Claude  8.3: $mdsDev und DEV_HOME entfallen; Repos und Root unabhaengig
 #                            (macOS ~/Repos, ~/Root; Windows C:\woyCode, D:\Root bzw. C:\Root)
 #   2026-11-15  Hubi/Claude  $mdsCloud (iCloud Documents/Config), $mdsWoyShell (Konfiguration der Remote-Shell)
+#   2026-11-29  Hubi/Claude  8.5: Windows: $mdsWoyRoot (D:\woySystems); $mdsWoySrc, $mdsWoyBin, $mdsWoyRun entfallen
 #======================================================================
 
 # Native Programme (dotnet, git, ...) geben UTF-8 aus. Ohne UTF-8-Ausgabekodierung
@@ -37,16 +38,14 @@ $global:mdsVersion = [version](Import-PowerShellDataFile -LiteralPath (Join-Path
 #   Windows (MARS): 26 = aktueller woy-Stand (woyCode); macOS/Linux: 0 = kein woy.
 #   $mdsVersion ist dagegen auf allen Systemen gleich (Manifest).
 $global:mdsWoy = [int]$(if ($IsWindows) { 26 } else { 0 })
-# 2026-11-03 Hubi/Claude: Legacy-Adressen der Auftragsabwicklung, nur Windows (MARS), fest und absolut.
-#   Es gibt keinen weiteren Rechner mit woy; die Pfade werden bewusst nicht abgeleitet oder angelegt.
-#   $mdsWoySrc  Quellen der Auftragsabwicklung (Repo Auf)
-#   $mdsWoyBin  Binaerdaten aus dem Uebersetzen (scripts/Make.ps1)
-#   $mdsWoyRun  Zielverzeichnis der installierten Programme
-#   Unter macOS/Linux gibt es diese Variablen nicht.
+# 2026-11-29 Hubi/Claude: $mdsWoyRoot = Laufzeit-Root der Auftragsabwicklung, nur Windows (MARS), fest und absolut
+#   (Bin, Config, Daten, InstallDir ... liegen darunter). Es gibt keinen weiteren Rechner mit woy; der Pfad wird
+#   bewusst nicht abgeleitet, nicht umgelenkt und nicht angelegt. Unter macOS/Linux gibt es die Variable nicht.
+#   $mdsWoySrc, $mdsWoyBin und $mdsWoyRun entfallen (8.5): Quellen und Bin leiten die Repos Auf/V27 aus ihrem
+#   eigenen Ort ab (scripts/Repo.ps1), installierte Programme liegen in $mdsWoyRoot\Bin.
 if ($IsWindows) {
-    $global:mdsWoySrc = 'C:\woyCode\Auf'
-    $global:mdsWoyBin = 'C:\woyCode\Auf\Bin'
-    $global:mdsWoyRun = 'D:\woySystems\Bin'
+    $global:mdsWoyRoot = 'D:\woySystems'
+    Remove-Variable -Name mdsWoySrc, mdsWoyBin, mdsWoyRun -Scope Global -ErrorAction SilentlyContinue
 }
 # 2026-11-05 Hubi/Claude: Repos und Root unabhaengig, ohne gemeinsamen Elternordner (8.3).
 #   macOS/Linux: $mdsRepos = ~/Repos, $mdsRoot = ~/Root

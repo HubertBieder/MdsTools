@@ -2,13 +2,14 @@
 # Datei:        Auftrag.ps1  (wird von InitMDS.ps1 geladen, nur Windows)
 # Beschreibung: Hilfsfunktionen fuer das Bauen der Auftragsabwicklung, aufgerufen aus
 #               Auf/scripts/Init.ps1 und Auf/scripts/Post.ps1 (mk auf).
-#               Pfade ueber die Legacy-Adressen $mdsWoySrc, $mdsWoyBin (InitModule.ps1).
+#               Pfade kommen vom Aufrufer (Auf/scripts/Repo.ps1), nicht mehr aus $mdsWoySrc/$mdsWoyBin.
 #
 # Versionshistorie:
 #   2026-11-03  Hubi/Claude  Aus mdsProfile.ps1 uebernommen (Clear-WoyProcess, Write-WoyVersionCS,
 #                            Write-DateiListe); $woyVersion -> $mdsWoy, $woyBaseDir -> $mdsWoySrc
 #   2026-11-03  Hubi/Claude  Get-WoyServerShare (aus Auf/scripts/_copy.ps1, auch fuer _version.ps1)
 #   2026-11-15  Hubi/Claude  Get-WoyServerShare: 'p...' (PROD) gilt wie 's...' (SQL-SRV)
+#   2026-11-29  Hubi/Claude  Write-WoyVersionCS: BaseDir ist Pflicht ($mdsWoySrc entfaellt, 8.5)
 #======================================================================
 
 # [global] UNC-Wurzel der Freigabe woyAufInstall auf TEST-SRV ('t...') bzw. SQL-SRV ('s...' oder 'p...' = PROD), sonst $null.
@@ -38,8 +39,10 @@ function global:Clear-WoyProcess() {
 
 # [global] Schreibt Source\Libs\AuftragLib\woyAuftrag.Global\Version.cs (Release = MMdd, MajorVersion = $mdsWoy).
 # Rueckgabewert: "<Version>.<MMdd> ==> <Datei>" oder "! Fehler <Datei>".
-function global:Write-WoyVersionCS([string] $BaseDir = $mdsWoySrc) {
-    if ([string]::IsNullOrWhiteSpace($BaseDir)) { $BaseDir = $mdsWoySrc }
+#   BaseDir  Wurzel des Repos der Auftragsabwicklung (z. B. C:\woyCode\Auf); Pflicht, seit $mdsWoySrc entfallen ist.
+function global:Write-WoyVersionCS([string] $BaseDir) {
+    # 2026-11-29 Hubi/Claude: kein Standard $mdsWoySrc mehr (8.5)
+    if ([string]::IsNullOrWhiteSpace($BaseDir)) { return '! Fehler: BaseDir fehlt (Wurzel des Repos angeben)' }
 
     $td = Get-Date
     [string] $mark = $td.ToString('MMdd')

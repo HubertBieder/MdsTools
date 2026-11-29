@@ -15,6 +15,7 @@
 #   2026-11-15  Hubi/Claude  Show-Mds: Zeilen mdsCloud und mdsWoyShell (Remote-Shell, mit Rechnern)
 #   2026-11-11  Hubi/Claude  Update-PowerShell: Versionslinie 7.6 ($PwshLinie), -Version (auch Downgrade),
 #                            macOS immer PKG von GitHub, ohne -Last Hinweis auf neuere Version (8.3.6)
+#   2026-11-29  Hubi/Claude  Show-Mds: Windows-Zeile mdsWoyRoot statt mdsWoySrc/Bin/Run (8.5)
 #
 # Oeffentlich: Update-DotNet, Update-PowerShell, Show-PowerShell, Show-Mds
 #======================================================================
@@ -550,8 +551,9 @@ function Show-Mds {
     }
 
     # 2026-11-03 Hubi/Claude: Legacy-Adressen der Auftragsabwicklung, nur unter Windows
+    # 2026-11-29 Hubi/Claude: nur noch mdsWoyRoot (mdsWoySrc/Bin/Run entfallen, 8.5)
     if ($IsWindows) {
-        foreach ($name in 'mdsWoySrc', 'mdsWoyBin', 'mdsWoyRun') {
+        foreach ($name in @('mdsWoyRoot')) {
             $wert = (Get-Variable -Name $name -Scope Global -ValueOnly -ErrorAction SilentlyContinue)
             [pscustomobject]@{
                 Variable  = $name
