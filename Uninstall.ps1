@@ -24,6 +24,7 @@
     1.1.0    2026-11-04  Hubi/Claude   Kopf-/Schlusszeile mit Modulversion
     1.2.0    2026-11-05  Hubi/Claude   Sicherung unter <Root>/Archiv statt <Dev>/Archiv (DEV_HOME entfaellt, 8.3)
     1.3.0    2026-11-05  Hubi/Claude   mdsPackage, mdsProfile.ps1 und -KeepMdsTools entfernt
+    1.4.0    2026-11-29  Hubi/Claude   Windows: Root D:\woySystems statt D:\Root (8.5)
 #>
 [CmdletBinding(SupportsShouldProcess)]
 param()
@@ -36,11 +37,11 @@ $ModulVersion = (Import-PowerShellDataFile (Join-Path $PSScriptRoot 'Modul/MdsTo
 
 $moduleNames = @('MdsTools')
 # Root wie InitModule.ps1 (das Modul ist hier evtl. nicht geladen): DEV_ROOT, sonst
-# Windows D:\Root bzw. C:\Root, macOS/Linux ~/Root.
+# Windows D:\woySystems bzw. C:\woySystems, macOS/Linux ~/Root.
 $rootDir = if ($env:DEV_ROOT) { $env:DEV_ROOT }
 elseif (-not $IsWindows) { Join-Path (Get-UserHome) 'Root' }
-elseif (Test-Path -LiteralPath 'D:\' -PathType Container) { 'D:\Root' }
-else { 'C:\Root' }
+elseif (Test-Path -LiteralPath 'D:\' -PathType Container) { 'D:\woySystems' }
+else { 'C:\woySystems' }
 $backupDir = Join-Path $rootDir "Archiv/Uninstall-$(Get-Date -Format 'yyyyMMdd-HHmmss')"
 
 # Verschiebt eine Datei in den Sicherungsordner (statt sie zu loeschen).

@@ -15,6 +15,7 @@
 #   2026-11-15  Hubi/Claude  Show-Mds: Zeilen mdsCloud und mdsWoyShell (Remote-Shell, mit Rechnern)
 #   2026-11-11  Hubi/Claude  Update-PowerShell: Versionslinie 7.6 ($PwshLinie), -Version (auch Downgrade),
 #                            macOS immer PKG von GitHub, ohne -Last Hinweis auf neuere Version (8.3.6)
+#   2026-11-29  Hubi/Claude  Show-Mds: Hilfetext, Windows-Root D:\woySystems (8.5)
 #
 # Oeffentlich: Update-DotNet, Update-PowerShell, Show-PowerShell, Show-Mds
 #======================================================================
@@ -478,7 +479,7 @@ function Show-PowerShell {
 .DESCRIPTION
     Liefert je Variable ein Objekt mit Wert, Quelle und (bei Ordnern) ob der Ordner existiert.
     Quelle ist "DEV_<NAME>", wenn die Umgebungsvariable den Ordner umlenkt, sonst "Standard"
-    (macOS: ~/Repos, ~/Root; Windows: C:\woyCode, D:\Root bzw. C:\Root). Vorweg erscheint eine Kopfzeile mit Modul-,
+    (macOS: ~/Repos, ~/Root; Windows: C:\woyCode, D:\woySystems bzw. C:\woySystems). Vorweg erscheint eine Kopfzeile mit Modul-,
     PowerShell-Version und Betriebssystem.
 
 .PARAMETER Full

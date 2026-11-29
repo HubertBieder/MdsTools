@@ -27,6 +27,7 @@
     1.11.0   2026-11-06  Hubi/Claude   go dev/go home
     1.12.0   2026-11-08  Hubi/Claude   go home -> ~
     1.13.0   2026-11-12  Hubi/Claude   Save-Desktop/Restore-Desktop: Desktop-Symbole (Zuordnung, Bildschirme, Dateiname)
+    1.14.0   2026-11-29  Hubi/Claude   mdsData unter Windows = Root\Daten (8.5)
 #>
 
 BeforeAll {
@@ -38,7 +39,7 @@ BeforeAll {
     $script:alterPath = $env:PATH
     # $mdsDev aus einer aelteren MdsTools-Version in der Sitzung entfernen (gibt es ab 8.3 nicht mehr)
     Remove-Variable -Name mdsDev -Scope Global -ErrorAction SilentlyContinue
-    # Repos und Root in den TestDrive lenken (sonst ~/Repos, ~/Root bzw. C:\woyCode, D:\Root)
+    # Repos und Root in den TestDrive lenken (sonst ~/Repos, ~/Root bzw. C:\woyCode, D:\woySystems)
     $script:testRepos = Join-Path $TestDrive 'Repos'
     $script:testRoot = Join-Path $TestDrive 'Root'
     $env:DEV_REPOS = $script:testRepos
@@ -91,8 +92,14 @@ Describe 'Globale Variablen und Root-Ordner' {
         $mdsTemp | Should -Be (Join-Path $mdsRoot 'Temp')
     }
 
-    It 'legt die Root-Unterordner an' -ForEach @('Bin', 'Config', 'Data', 'Logs', 'Temp') {
+    It 'legt die Root-Unterordner an' -ForEach @('Bin', 'Config', 'Logs', 'Temp') {
         Join-Path $mdsRoot $_ | Should -Exist
+    }
+
+    # 2026-11-29 Hubi/Claude: Data heisst unter Windows Daten (8.5)
+    It 'setzt mdsData unter Root (Windows Daten, sonst Data) und legt den Ordner an' {
+        $mdsData | Should -Be (Join-Path $mdsRoot $(if ($IsWindows) { 'Daten' } else { 'Data' }))
+        $mdsData | Should -Exist
     }
 
     It 'setzt mdsWoy als Integer (Windows 26, sonst 0)' {

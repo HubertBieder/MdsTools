@@ -17,6 +17,7 @@
 | 2026-11-05 | 1.6     | Hubert Bieder/Claude | Nur aktueller Stand: Erledigt-Liste, Dev-Hinweise und mdsPackage entfernt |
 | 2026-11-21 | 1.7     | Hubert Bieder/Claude | `Auf` (woyV26) in CloneAll, auch auf LUNA; WinForms auf dem Mac |
 | 2026-11-26 | 1.8     | Hubert Bieder/Claude | `Auf` auf LUNA nur Spiegel: Änderungen nur auf MARS, PushAll überspringt `Auf` unter macOS |
+| 2026-11-29 | 1.9     | Hubert Bieder/Claude | Windows: Root ist `D:\woySystems` statt `D:\Root`, Data dort `D:\woySystems\Daten` (MdsTools 8.5) |
 
 ## Inhalt und Abgrenzung
 
@@ -88,16 +89,17 @@ Groß-/Kleinschreibung).
 ### Windows (MARS)
 
 Repos liegen fest in `C:\woyCode`, direkt darin (zusammen mit den woy-Repos). Root liegt **auf Laufwerk D:**,
-wenn es eines gibt (MARS): `D:\Root`. Ohne Laufwerk D: liegt Root auf `C:\Root`. Fehlen Root oder die
-Laufzeitordner, legt MdsTools sie beim Laden an.
+wenn es eines gibt (MARS): `D:\woySystems`. Ohne Laufwerk D: liegt Root auf `C:\woySystems`. Fehlen Root oder die
+Laufzeitordner, legt MdsTools sie beim Laden an. `D:\woySystems` ist zugleich der Laufzeit-Root der
+Auftragsabwicklung; dort liegen daneben weitere Ordner (`InstallDir`, `BackupSQL` …).
 
 ```text
 C:\woyCode\           # $mdsRepos
    *.ps1              # globale Verwaltungsskripte
    Mds\  Net\  Maui\  …   # Repos (Kurznamen), dazu die woy-Repos
 
-D:\Root\              # $mdsRoot (ohne Laufwerk D: C:\Root)
-   Bin\  Config\  Data\  Logs\  Temp\   # Laufzeitordner
+D:\woySystems\        # $mdsRoot (ohne Laufwerk D: C:\woySystems)
+   Bin\  Config\  Daten\  Logs\  Temp\  # Laufzeitordner; Data heißt hier Daten ($mdsData)
 ```
 
 Folgen:
@@ -117,14 +119,16 @@ es gibt keinen weiteren Rechner damit; sie sind deshalb fest und absolut eingetr
 | `$mdsWoyRun` | `D:\woySystems\Bin`  | installierte Programme; `D:\woySystems\InstallDir` ist das Ziel des Kopierens |
 
 `mk auf` baut daher nach `$mdsWoyBin` und **nicht** nach `$mdsBin`. Alle anderen Repos nutzen `$mdsBin`.
+Seit MdsTools 8.5 ist `$mdsRoot` unter Windows `D:\woySystems`; `$mdsBin` und `$mdsWoyRun` sind damit derselbe
+Ordner (`D:\woySystems\Bin`).
 
 ### Gegenüberstellung
 
 | Bereich              | macOS (LUNA)        | Windows (MARS)                                             |
 | -------------------- | ------------------- | ---------------------------------------------------------- |
 | Repos                | `~/Repos`           | `C:\woyCode`                                               |
-| Root                 | `~/Root`            | `D:\Root` (ohne D: `C:\Root`)                              |
-| Bin … Temp           | `~/Root/<Name>`     | `<Root>\<Name>`                                            |
+| Root                 | `~/Root`            | `D:\woySystems` (ohne D: `C:\woySystems`)                  |
+| Bin … Temp           | `~/Root/<Name>`     | `<Root>\<Name>`, Data als `<Root>\Daten`                   |
 | Basis abgeleitet aus | `$HOME`             | fest eingetragen                                           |
 | Auftragsabwicklung   | –                   | `C:\woyCode\Auf\Bin`, `D:\woySystems` (Legacy, siehe oben) |
 

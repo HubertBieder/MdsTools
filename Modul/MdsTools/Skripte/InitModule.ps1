@@ -14,6 +14,8 @@
 #   2026-11-05  Hubi/Claude  8.3: $mdsDev und DEV_HOME entfallen; Repos und Root unabhaengig
 #                            (macOS ~/Repos, ~/Root; Windows C:\woyCode, D:\Root bzw. C:\Root)
 #   2026-11-15  Hubi/Claude  $mdsCloud (iCloud Documents/Config), $mdsWoyShell (Konfiguration der Remote-Shell)
+#   2026-11-29  Hubi/Claude  8.5: Windows: $mdsRoot = D:\woySystems (statt D:\Root), ohne Laufwerk D: C:\woySystems;
+#                            $mdsData unter Windows = $mdsRoot\Daten
 #======================================================================
 
 # Native Programme (dotnet, git, ...) geben UTF-8 aus. Ohne UTF-8-Ausgabekodierung
@@ -50,12 +52,15 @@ if ($IsWindows) {
 }
 # 2026-11-05 Hubi/Claude: Repos und Root unabhaengig, ohne gemeinsamen Elternordner (8.3).
 #   macOS/Linux: $mdsRepos = ~/Repos, $mdsRoot = ~/Root
-#   Windows:     $mdsRepos = C:\woyCode, $mdsRoot = D:\Root, wenn es ein Laufwerk D: gibt (MARS), sonst C:\Root.
+#   Windows:     $mdsRepos = C:\woyCode, $mdsRoot = D:\woySystems, wenn es ein Laufwerk D: gibt (MARS),
+#                sonst C:\woySystems.
 #   Fehlende Ordner (Repos, Root, Bin, Config, ...) werden unten angelegt.
 # DEV_<NAME> lenkt auf beiden Systemen genau den Ordner <Name> um.
+# 2026-11-29 Hubi/Claude: Windows-Root ist D:\woySystems (Laufzeit-Root der Auftragsabwicklung) statt D:\Root.
+#   $mdsBin ... $mdsTemp leiten sich wie bisher davon ab; $mdsBin ist damit derselbe Ordner wie $mdsWoyRun.
 if ($IsWindows) {
     $standardRepos = 'C:\woyCode'
-    $standardRoot = if (Test-Path -LiteralPath 'D:\' -PathType Container) { 'D:\Root' } else { 'C:\Root' }
+    $standardRoot = if (Test-Path -LiteralPath 'D:\' -PathType Container) { 'D:\woySystems' } else { 'C:\woySystems' }
 }
 else {
     $standardRepos = Join-Path $HOME 'Repos'
@@ -66,7 +71,9 @@ $global:mdsRoot = if ($env:DEV_ROOT) { $env:DEV_ROOT } else { $standardRoot }
 Remove-Variable standardRepos, standardRoot
 $global:mdsBin = Get-DevOrdner 'Bin' $mdsRoot
 $global:mdsConfig = Get-DevOrdner 'Config' $mdsRoot
-$global:mdsData = Get-DevOrdner 'Data' $mdsRoot
+# 2026-11-29 Hubi/Claude: Unter Windows heisst der Data-Ordner Daten (D:\woySystems\Daten, Datenordner der
+#   Auftragsabwicklung); DEV_DATA lenkt weiterhin um.
+$global:mdsData = if ($env:DEV_DATA) { $env:DEV_DATA } elseif ($IsWindows) { Join-Path $mdsRoot 'Daten' } else { Join-Path $mdsRoot 'Data' }
 $global:mdsLogs = Get-DevOrdner 'Logs' $mdsRoot
 $global:mdsTemp = Get-DevOrdner 'Temp' $mdsRoot
 Remove-Item Function:Get-DevOrdner

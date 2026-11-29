@@ -46,6 +46,7 @@
 | 2026-11-08 | 0.40    | Hubert Bieder/Claude | 8.3.5: `go home` nach `~`                                                                 |
 | 2026-11-11 | 0.41    | Hubert Bieder/Claude | 8.3.6: PowerShell-Linie 7.6 (`Update-PowerShell -Last`/`-Version`, `Update-PowerShell7.ps1 -Linie`) |
 | 2026-11-12 | 0.42    | Hubert Bieder/Claude | 8.4.0: `Save-Desktop`/`Restore-Desktop` für Desktop-Symbole, Datei je Rechner (`luna.json`, `mars.json`) |
+| 2026-11-29 | 0.43    | Hubert Bieder/Claude | 8.5.0: Windows: `$mdsRoot` = `D:\woySystems` (statt `D:\Root`), `$mdsBin` … `$mdsTemp` darunter, `$mdsData` = `D:\woySystems\Daten` |
 | 2026-11-15 | 0.43    | Hubert Bieder/Claude | `$mdsCloud` (iCloud `Documents/Config`), `$mdsWoyShell` (Remote-Shell) und ihre Zeilen in `Show-Mds`; `woyShell.ps1` unter `Modul/Skripte` |
 | 2026-11-15 | 0.44    | Hubert Bieder/Claude | `run mds install`; `run auf update test\|prod`, `run auf copy p` (= SQL-SRV); Remote-Shell in [RemoteShell.md](RemoteShell.md) |
 
@@ -165,16 +166,17 @@ unter macOS, flach unter `C:\woyCode` unter Windows) beschreibt
 | `$mdsVersion` | `8.x` aus Manifest  | `8.x` aus Manifest  | Modulversion, auf allen Systemen gleich (A2) |
 | `$mdsWoy`     | `0`                 | `26`                | woy-Stand des Systems, `[int]`               |
 | `$mdsRepos`   | `~/Repos`           | `C:\woyCode`        | Git-Clones, Ziel von `go` (`repos`/`dev`/`home`) |
-| `$mdsRoot`    | `~/Root`            | `D:\Root` ¹         | Laufzeitumgebung, Ziel von `go root`         |
+| `$mdsRoot`    | `~/Root`            | `D:\woySystems` ¹   | Laufzeitumgebung, Ziel von `go root`         |
 | `$mdsBin`     | `$mdsRoot/Bin`      | `$mdsRoot\Bin`      | gebaute Programme, steht im `PATH`           |
 | `$mdsConfig`  | `$mdsRoot/Config`   | `$mdsRoot\Config`   | Konfiguration je Programm                    |
-| `$mdsData`    | `$mdsRoot/Data`     | `$mdsRoot\Data`     | Laufzeitdaten der Services                   |
+| `$mdsData`    | `$mdsRoot/Data`     | `$mdsRoot\Daten`    | Laufzeitdaten der Services                   |
 | `$mdsLogs`    | `$mdsRoot/Logs`     | `$mdsRoot\Logs`     | Protokolle                                   |
 | `$mdsTemp`    | `$mdsRoot/Temp`     | `$mdsRoot\Temp`     | Zwischendateien, Freigabe-Mounts (macOS)     |
 | `$mdsCloud`   | iCloud ²            | iCloud ²            | Konfiguration für alle eigenen Rechner (`DEV_CLOUD`), wird nicht angelegt |
 | `$mdsWoyShell`| `woyshell.json` ³   | `woyshell.json` ³   | Adressen und Schlüssel der Remote-Shell (`mars@`, `test@`, `prod@`) |
 
-¹ Wenn es ein Laufwerk D: gibt (MARS); sonst `C:\Root`. Fehlende Ordner legt MdsTools beim Laden an.
+¹ Wenn es ein Laufwerk D: gibt (MARS); sonst `C:\woySystems`. Fehlende Ordner legt MdsTools beim Laden an.
+`D:\woySystems` ist zugleich der Laufzeit-Root der Auftragsabwicklung; `$mdsBin` und `$mdsWoyRun` sind dort derselbe Ordner.
 ² `Documents/Config` in iCloud Drive: Windows `~\iCloudDrive\Documents\Config`, macOS
 `~/Library/Mobile Documents/com~apple~CloudDocs/Documents/Config`.
 ³ `WOYSHELL_CONFIG`, sonst `$mdsCloud/woyshell.json` (wenn `$mdsCloud` existiert), sonst `~/.woy/woyshell.json`.
@@ -234,7 +236,7 @@ Arguments spielt keine Rolle.
 
 - Die Namen `repos`, `dev`, `home` und `root` sind reserviert und dürfen kein Repo-Kurzname sein.
 - Unter Windows führen `go`, `go repos` und `go dev` nach `C:\woyCode`, `go home` ins Benutzerprofil, `go root`
-  nach `D:\Root` (ohne Laufwerk D: nach `C:\Root`).
+  nach `D:\woySystems` (ohne Laufwerk D: nach `C:\woySystems`).
 - Außer den festen Zielen springt `go` nur in Ordner unter `$mdsRepos`, die ein `.git` enthalten. Unter Windows
   sind damit die Laufzeitordner (`Bin`, `Config`, …) ausgeschlossen, die woy-Repos der Auftragsabwicklung aber
   erreichbar; unter macOS gibt es diese nicht.
