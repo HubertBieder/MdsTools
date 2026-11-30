@@ -1,6 +1,6 @@
 ﻿<#
 .SYNOPSIS
-    Holt bzw. aktualisiert nur woyV26 (Auftragsabwicklung, WinForms) nach Repos/Auf (Windows/MARS und macOS/LUNA).
+    Holt bzw. aktualisiert nur woyV27 (Auftragsabwicklung, aktuelle Version) nach Repos/Auf (Windows/MARS und macOS/LUNA).
 
 .DESCRIPTION
     Ruft CloneAll.ps1 aus demselben Ordner mit -Repos Auf auf.

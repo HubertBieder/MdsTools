@@ -41,7 +41,7 @@ $global:mdsWoy = [int]$(if ($IsWindows) { 26 } else { 0 })
 # 2026-11-29 Hubi/Claude: $mdsWoyRoot = Laufzeit-Root der Auftragsabwicklung, nur Windows (MARS), fest und absolut
 #   (Bin, Config, Daten, InstallDir ... liegen darunter). Es gibt keinen weiteren Rechner mit woy; der Pfad wird
 #   bewusst nicht abgeleitet, nicht umgelenkt und nicht angelegt. Unter macOS/Linux gibt es die Variable nicht.
-#   $mdsWoySrc, $mdsWoyBin und $mdsWoyRun entfallen (8.5): Quellen und Bin leiten die Repos Auf/V27 aus ihrem
+#   $mdsWoySrc, $mdsWoyBin und $mdsWoyRun entfallen (8.5): Quellen und Bin leiten die Repos Auf/V26 aus ihrem
 #   eigenen Ort ab (scripts/Repo.ps1), installierte Programme liegen in $mdsWoyRoot\Bin.
 if ($IsWindows) {
     $global:mdsWoyRoot = 'D:\woySystems'

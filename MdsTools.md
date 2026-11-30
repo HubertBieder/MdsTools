@@ -189,7 +189,7 @@ Nur unter Windows gibt es zusätzlich den **Laufzeit-Root der Auftragsabwicklung
 | `$mdsWoyRoot` | `D:\woySystems` | Laufzeit-Root der Auftragsabwicklung (`Bin`, `Config`, `InstallDir` …)       |
 
 `$mdsWoySrc`, `$mdsWoyBin` und `$mdsWoyRun` gibt es seit 8.5 nicht mehr: Quellen und `Bin` leiten die Repos `Auf` und
-`V27` aus ihrem eigenen Ort ab (`scripts/Repo.ps1`: `$RepoRoot`, `$RepoBin`), die installierten Programme liegen in
+`V26` aus ihrem eigenen Ort ab (`scripts/Repo.ps1`: `$RepoRoot`, `$RepoBin`), die installierten Programme liegen in
 `$mdsWoyRoot\Bin`.
 
 Die Hilfsfunktionen dazu (`Clear-WoyProcess`, `Write-WoyVersionCS`, `Write-DateiListe`) stehen in

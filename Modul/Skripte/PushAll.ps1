@@ -8,8 +8,8 @@
       2. git fetch und prüfen, ob der Server neuere Commits hat
          -> ja: kein Push, Hinweis auf CloneAll.ps1 (pull)
          -> nein: git push, falls lokale Commits vorhanden sind
-    Auf (Auftragsabwicklung) wird nur unter Windows committet und gepusht; auf macOS ist es ein Spiegel
-    und wird übersprungen.
+    Auf und V26 (Auftragsabwicklung) werden nur unter Windows committet und gepusht; auf macOS sind sie
+    Spiegel und werden übersprungen.
     3. Nur macOS: ~/Root/Config wird nach iCloud Drive/Backup/Config kopiert
        (Konfigurationsdateien, die nicht in Git, sondern nur über iCloud gesichert werden).
     macOS/Linux: Repos ist der Ordner, in dem das Skript liegt (~/Repos).
@@ -42,6 +42,7 @@
     2.5.0    2026-11-21  Hubi/Claude   macOS: ~/Root/Config nach iCloud Drive/Backup/Config kopieren (-SkipConfigBackup)
     2.6.0    2026-11-26  Hubi/Claude   Auf wird nur unter Windows committet/gepusht; auf macOS/Linux ist es ein
                                        Spiegel und wird übersprungen (Warnung bei lokalen Änderungen)
+    2.7.0    2026-11-30  Hubi/Claude   V26 (woyV26, Vorjahr) ebenfalls nur unter Windows; Auf ist jetzt woyV27
 #>
 [CmdletBinding()]
 param(
@@ -50,12 +51,12 @@ param(
     [switch]$SkipConfigBackup
 )
 
-$ScriptVersion = '2.6.0'
+$ScriptVersion = '2.7.0'
 
 # 2026-11-26 Hubi/Claude: Repos, die nur unter Windows (MARS) geändert werden. Auf macOS/Linux sind sie
 # ein reiner Spiegel (CloneAll holt sie), PushAll committet und pusht dort nichts - sonst entstehen auf
 # dem Server Commits vom Mac und der Push von MARS wird abgelehnt.
-$NurWindows = @('Auf')
+$NurWindows = @('Auf', 'V26')
 
 $onWindows = ($PSVersionTable.PSEdition -eq 'Desktop') -or $IsWindows
 $osName    = if ($onWindows) { 'Windows' } elseif ($IsMacOS) { 'macOS' } else { 'Linux' }

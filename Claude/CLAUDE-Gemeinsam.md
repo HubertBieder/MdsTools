@@ -28,8 +28,9 @@ Entwickler: Hubert Bieder (Hubi, hubert@bieders.de). Sprache in Antworten, Komme
 | `Net`  | NetCoreLib2026        | C#-Basisklassen, Libs, Services, CLIs    | beide        |
 | `Maui` | NetMauiApps           | .NET-MAUI-/Desktop-Apps (GUI-Seite)      | beide        |
 | `PHB`  | PythonHB              | Python                                   | beide        |
-| `Auf`  | woyV26                | Auftragsabwicklung (WinForms)            | beide        |
-| `V27`, `Desk` | –              | Windows-spezifische Software             | nur MARS     |
+| `Auf`  | woyV27                | Auftragsabwicklung, aktuelle Version V27 | beide        |
+| `V26`  | woyV26                | Auftragsabwicklung Vorjahr (eingefroren) | beide        |
+| `Desk` | –                     | Windows-spezifische Software             | nur MARS     |
 
 - In Pfaden, Doku und Code immer die Kurznamen verwenden, nie die GitHub-Namen.
 - Abhängigkeitsrichtung: `Maui` → `Net`, `Auf` → `Net` (Net hängt von keinem anderen Repo ab).

@@ -13,7 +13,7 @@
     $env:DEV_REPOS übersteuert.
 
 .PARAMETER Repos
-    Kurznamen oder GitHub-Namen. Standard: alle aus der Repo-Tabelle (Mds, Net, Maui, PHB, Auf).
+    Kurznamen oder GitHub-Namen. Standard: alle aus der Repo-Tabelle (Mds, Net, Maui, PHB, V26, Auf).
 
 .EXAMPLE
     ./CloneAll.ps1
@@ -41,13 +41,14 @@
                                        origin vorhandener Repos wird auf die richtige URL korrigiert
     3.9.0    2026-11-26  Hubi/Claude   Warnung, wenn neben den Repos Ordner mit GitHub-/Altnamen liegen
                                        (MdsTools, NetCoreLib ...) - geklont wird immer nur nach <Kurzname>
+    3.10.0   2026-11-30  Hubi/Claude   Auf = woyV27 (aktuelle Version), woyV26 -> Repos/V26
 #>
 [CmdletBinding()]
 param(
     [string[]]$Repos = @()
 )
 
-$ScriptVersion = '3.9.0'
+$ScriptVersion = '3.10.0'
 $GitHubUser    = 'HubertBieder'
 # 2026-11-21 Hubi/Claude: ohne "User@" in der URL - GitHub leitet sonst um (Warnung bei jedem fetch/pull).
 #            Die Anmeldung läuft über den Credential-Helper.
@@ -59,7 +60,8 @@ $RepoTable = [ordered]@{
     'NetCoreLib2026' = 'Net'
     'NetMauiApps'    = 'Maui'
     'PythonHB'       = 'PHB'
-    'woyV26'         = 'Auf'
+    'woyV26'         = 'V26'    # Vorjahr, wird nicht mehr geaendert (Vereinbarung 30.11.2026)
+    'woyV27'         = 'Auf'    # aktueller Stand
 }
 
 # 2026-11-26 Hubi/Claude: Frühere Ordnernamen, die es neben den Kurznamen nicht mehr geben soll

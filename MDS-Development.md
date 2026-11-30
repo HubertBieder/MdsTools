@@ -18,6 +18,7 @@
 | 2026-11-21 | 1.7     | Hubert Bieder/Claude | `Auf` (woyV26) in CloneAll, auch auf LUNA; WinForms auf dem Mac |
 | 2026-11-26 | 1.8     | Hubert Bieder/Claude | `Auf` auf LUNA nur Spiegel: Änderungen nur auf MARS, PushAll überspringt `Auf` unter macOS |
 | 2026-11-29 | 1.9     | Hubert Bieder/Claude | Windows: `$mdsWoyRoot` (`D:\woySystems`) statt `$mdsWoySrc`/`Bin`/`Run` (MdsTools 8.5) |
+| 2026-11-30 | 1.10    | Hubert Bieder/Claude | `Auf` ist ab 01.12.2026 die aktuelle Version V27 (woyV27); das Vorjahr woyV26 liegt in `V26` |
 
 ## Inhalt und Abgrenzung
 
@@ -75,7 +76,8 @@ Groß-/Kleinschreibung).
    Net/               # NetCoreLib2026
    Maui/              # NetMauiApps
    PHB/               # PythonHB
-   Auf/               # woyV26
+   Auf/               # woyV27 (aktuelle Version V27)
+   V26/               # woyV26 (Vorjahr)
 
 ~/Root/               # $mdsRoot  (/Users/hubert/Root)
    Bin/               # ausführbare Tools, gebaute CLIs/Services (im PATH)
@@ -154,7 +156,8 @@ gilt der Standard aus der Tabelle oben.
 | `Net`             | NetCoreLib2026             | C#-Basisklassen, Services, CLIs                |
 | `Maui`            | NetMauiApps                | .NET-MAUI-Apps für alle Systeme                |
 | `PHB`             | PythonHB                   | Python                                         |
-| `Auf`             | woyV26                     | Auftragsabwicklung (WinForms)                  |
+| `Auf`             | woyV27                     | Auftragsabwicklung, aktuelle Version V27       |
+| `V26`             | woyV26                     | Auftragsabwicklung Vorjahr, keine Änderungen   |
 
 Unter Windows liegen unter `C:\woyCode` zusätzlich weitere woy-Repos.
 
@@ -199,7 +202,8 @@ $Repos = [ordered]@{
     'NetCoreLib2026' = 'Net'
     'NetMauiApps'    = 'Maui'
     'PythonHB'       = 'PHB'
-    'woyV26'         = 'Auf'
+    'woyV26'         = 'V26'
+    'woyV27'         = 'Auf'
 }
 ```
 
@@ -271,7 +275,7 @@ Geändert, gebaut, gestartet und im Designer bearbeitet wird sie ausschließlich
 alle Commits in `Auf` kommen von MARS.
 
 - Holen: `clone` bzw. `CloneAuf.ps1` → `~/Repos/Auf`.
-- `PushAll.ps1` überspringt `Auf` unter macOS (kein Commit, kein Push) und warnt, wenn der Spiegel lokale
+- `PushAll.ps1` überspringt `Auf` und `V26` unter macOS (kein Commit, kein Push) und warnt, wenn der Spiegel lokale
   Änderungen hat. Diese verwerfen (`git restore .`), sonst überspringt CloneAll das Repo.
 - Zeilenenden: `.gitattributes` mit `* text=auto` – im Repo LF, unter Windows CRLF, auf dem Mac LF. Die
   `.editorconfig` (`end_of_line = crlf` für `*.cs`) ändert daran nichts, Git normalisiert beim Commit. Kein
