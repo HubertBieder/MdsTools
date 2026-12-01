@@ -20,6 +20,7 @@
 | 2026-11-29 | 1.9     | Hubert Bieder/Claude | Windows: `$mdsWoyRoot` (`D:\woySystems`) statt `$mdsWoySrc`/`Bin`/`Run` (MdsTools 8.5) |
 | 2026-11-30 | 1.10    | Hubert Bieder/Claude | `Auf` ist ab 01.12.2026 die aktuelle Version V27 (woyV27); das Vorjahr woyV26 liegt in `V26` |
 | 2026-12-01 | 1.11    | Hubert Bieder/Claude | Neues Repo `AEF` (AufV27, AuftragEF) in CloneAll, auf beiden Systemen änderbar |
+| 2026-12-01 | 1.12    | Hubert Bieder/Claude | CloneAll überträgt `Auf` nicht mehr von selbst, nur noch mit `-Repos Auf` bzw. CloneAuf |
 
 ## Inhalt und Abgrenzung
 

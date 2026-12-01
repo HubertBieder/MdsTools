@@ -13,7 +13,8 @@
     $env:DEV_REPOS übersteuert.
 
 .PARAMETER Repos
-    Kurznamen oder GitHub-Namen. Standard: alle aus der Repo-Tabelle (Mds, Net, Maui, PHB, V26, Auf, AEF).
+    Kurznamen oder GitHub-Namen. Standard: Mds, Net, Maui, PHB, V26, AEF.
+    Auf steht in der Repo-Tabelle, wird aber nur auf ausdrückliche Angabe geholt (-Repos Auf).
 
 .EXAMPLE
     ./CloneAll.ps1
@@ -43,13 +44,15 @@
                                        (MdsTools, NetCoreLib ...) - geklont wird immer nur nach <Kurzname>
     3.10.0   2026-11-30  Hubi/Claude   Auf = woyV27 (aktuelle Version), woyV26 -> Repos/V26
     3.11.0   2026-12-01  Hubi/Claude   Neues Repo AufV27 -> Repos/AEF (AuftragEF)
+    3.12.0   2026-12-01  Hubi/Claude   Auf wird ohne -Repos nicht mehr übertragen (nur noch ausdrücklich:
+                                       -Repos Auf bzw. CloneAuf.ps1)
 #>
 [CmdletBinding()]
 param(
     [string[]]$Repos = @()
 )
 
-$ScriptVersion = '3.11.0'
+$ScriptVersion = '3.12.0'
 $GitHubUser    = 'HubertBieder'
 # 2026-11-21 Hubi/Claude: ohne "User@" in der URL - GitHub leitet sonst um (Warnung bei jedem fetch/pull).
 #            Die Anmeldung läuft über den Credential-Helper.
@@ -65,6 +68,10 @@ $RepoTable = [ordered]@{
     'woyV27'         = 'Auf'    # aktueller Stand
     'AufV27'         = 'AEF'    # 2026-12-01 Hubi/Claude: AuftragEF (Neubau auf Entity Framework, WPF, MAUI)
 }
+
+# 2026-12-01 Hubi/Claude: Repos, die ein Lauf ohne -Repos nicht mehr holt oder aktualisiert. Sie bleiben in
+# der Tabelle, damit ein ausdrücklicher Aufruf (CloneAll.ps1 -Repos Auf, CloneAuf.ps1) weiter funktioniert.
+$NurAufAnforderung = @('Auf')
 
 # 2026-11-26 Hubi/Claude: Frühere Ordnernamen, die es neben den Kurznamen nicht mehr geben soll
 # (zusätzlich zu den GitHub-Namen aus der Repo-Tabelle). Nur für die Warnung am Ende.
@@ -95,7 +102,10 @@ else {
 # --- Auswahl: Kurz- oder GitHub-Namen auf Tabelleneinträge abbilden ---
 $auswahl = [ordered]@{}
 if ($Repos.Count -eq 0) {
-    foreach ($key in $RepoTable.Keys) { $auswahl[$key] = $RepoTable[$key] }
+    foreach ($key in $RepoTable.Keys) {
+        if ($NurAufAnforderung -contains $RepoTable[$key]) { continue }
+        $auswahl[$key] = $RepoTable[$key]
+    }
 }
 foreach ($name in $Repos) {
     $treffer = $RepoTable.Keys | Where-Object { $_ -eq $name -or $RepoTable[$_] -eq $name } | Select-Object -First 1
