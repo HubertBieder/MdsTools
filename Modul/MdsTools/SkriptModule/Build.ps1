@@ -7,6 +7,7 @@
 #                            Cmdlets umbenannt (siehe MdsTools.md, Umbenennungen)
 #   2026-11-02  Hubi/Claude  Invoke-Make: Gruppen, Init.ps1/Post.ps1, Logdatei
 #   2026-11-02  Hubi/Claude  Invoke-Make: Init.ps1/Post.ps1 nicht bei einzelnem Programm
+#   2026-12-01  Hubi/Claude  Publish-DotNet: MAUI-Windows als Release (Debug nur mit -IsDebug)
 #
 # Oeffentlich: Publish-DotNet, Build-Project, Clear-BinFolder, Invoke-Make
 #======================================================================
@@ -589,12 +590,11 @@ function Publish-DotNet {
                 # MAUI-Windows-Ziel (.NET 10): Ein Release-PUBLISH ist self-contained
                 # und verlangt den Runtime-Pack Microsoft.NETCore.App.Runtime.win-x64.
                 # Der wird beim RID-losen Restore (siehe Windows-Zweig unten) NICHT
-                # geladen -> NETSDK1112 zusammen mit --no-restore. Deshalb hier zwingend
-                # ein framework-dependenter Debug-BUILD (kein Runtime-Pack noetig).
+                # geladen -> NETSDK1112 zusammen mit --no-restore. Deshalb wird hier
+                # nicht veroeffentlicht, sondern framework-dependent GEBAUT (siehe $doIT).
+                # 2026-12-01 Hubi/Claude: Der BUILD laeuft auch als Release (geprueft mit
+                # AEF/Monitor); die fruehere Pflicht zu Debug entfaellt, Debug nur mit -IsDebug.
                 $isMauiWindows = $framework.StartsWith("@") -and $frame.ToLowerInvariant().Contains("-windows")
-                if ($isMauiWindows) {
-                    $config = "Debug"
-                }
                 # Architektur: Standard ueber den RID (Get-PublishRuntimeIdentifier), mit -AnyCPU wird
                 # plattformneutral und ohne RuntimeIdentifier compiliert.
                 $arch = $rtm

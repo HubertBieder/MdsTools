@@ -18,12 +18,13 @@
 #   2026-11-11  Hubi/Claude  8.3.6: Update-PowerShell bleibt in der Linie 7.6 (-Last, -Version)
 #   2026-11-12  Hubi/Claude  8.4.0: Save-Desktop, Restore-Desktop: Desktop-Symbole je Bildschirm (Desktop.ps1)
 #   2026-11-29  Hubi/Claude  8.5.0: Windows: $mdsWoyRoot (D:\woySystems); $mdsWoySrc, $mdsWoyBin, $mdsWoyRun entfallen
+#   2026-12-01  Hubi/Claude  8.6.0: mk baut MAUI-Programme unter Windows als Release (Debug nur mit -IsDebug)
 #
 @{
     RootModule        = 'MdsTools.psm1'
 
     # Einzige Stelle fuer die Modulversion (A2); $mdsVersion liest sie aus.
-    ModuleVersion     = '8.5.0'
+    ModuleVersion     = '8.6.0'
 
     GUID              = '2c35decb-09fa-485a-b287-a1f1f2774b39'
     Author            = 'Hubert Bieder'

@@ -47,6 +47,7 @@
 | 2026-11-11 | 0.41    | Hubert Bieder/Claude | 8.3.6: PowerShell-Linie 7.6 (`Update-PowerShell -Last`/`-Version`, `Update-PowerShell7.ps1 -Linie`) |
 | 2026-11-12 | 0.42    | Hubert Bieder/Claude | 8.4.0: `Save-Desktop`/`Restore-Desktop` für Desktop-Symbole, Datei je Rechner (`luna.json`, `mars.json`) |
 | 2026-11-29 | 0.43    | Hubert Bieder/Claude | 8.5.0: Windows: `$mdsWoyRoot` (`D:\woySystems`); `$mdsWoySrc`, `$mdsWoyBin`, `$mdsWoyRun` entfallen |
+| 2026-12-01 | 0.44    | Hubert Bieder/Claude | 8.6.0: `mk` baut MAUI-Programme unter Windows als Release (Debug nur mit `-IsDebug`) |
 | 2026-11-15 | 0.43    | Hubert Bieder/Claude | `$mdsCloud` (iCloud `Documents/Config`), `$mdsWoyShell` (Remote-Shell) und ihre Zeilen in `Show-Mds`; `woyShell.ps1` unter `Modul/Skripte` |
 | 2026-11-15 | 0.44    | Hubert Bieder/Claude | `run mds install`; `run auf update test\|prod`, `run auf copy p` (= SQL-SRV); Remote-Shell in [RemoteShell.md](RemoteShell.md) |
 
