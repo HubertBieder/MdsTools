@@ -19,6 +19,7 @@
 | 2026-11-26 | 1.8     | Hubert Bieder/Claude | `Auf` auf LUNA nur Spiegel: Änderungen nur auf MARS, PushAll überspringt `Auf` unter macOS |
 | 2026-11-29 | 1.9     | Hubert Bieder/Claude | Windows: `$mdsWoyRoot` (`D:\woySystems`) statt `$mdsWoySrc`/`Bin`/`Run` (MdsTools 8.5) |
 | 2026-11-30 | 1.10    | Hubert Bieder/Claude | `Auf` ist ab 01.12.2026 die aktuelle Version V27 (woyV27); das Vorjahr woyV26 liegt in `V26` |
+| 2026-12-01 | 1.11    | Hubert Bieder/Claude | Neues Repo `AEF` (AufV27, AuftragEF) in CloneAll, auf beiden Systemen änderbar |
 
 ## Inhalt und Abgrenzung
 
@@ -158,6 +159,7 @@ gilt der Standard aus der Tabelle oben.
 | `PHB`             | PythonHB                   | Python                                         |
 | `Auf`             | woyV27                     | Auftragsabwicklung, aktuelle Version V27       |
 | `V26`             | woyV26                     | Auftragsabwicklung Vorjahr, keine Änderungen   |
+| `AEF`             | AufV27                     | AuftragEF: Neubau auf EF, WPF und MAUI         |
 
 Unter Windows liegen unter `C:\woyCode` zusätzlich weitere woy-Repos.
 
@@ -204,6 +206,7 @@ $Repos = [ordered]@{
     'PythonHB'       = 'PHB'
     'woyV26'         = 'V26'
     'woyV27'         = 'Auf'
+    'AufV27'         = 'AEF'
 }
 ```
 

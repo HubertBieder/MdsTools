@@ -3,6 +3,7 @@
 <!--
 Version  Datum       Wer           Was
 1.0.0    2026-11-26  Hubi/Claude   Erste Fassung; repoübergreifende Teile aus Maui/CLAUDE.md übernommen.
+1.1.0    2026-12-01  Hubi/Claude   Repo `AEF` (AufV27, AuftragEF) ergänzt.
 Diese Datei wird von der CLAUDE.md jedes Repos per `@../Mds/Claude/CLAUDE-Gemeinsam.md` eingebunden
 (in Mds selbst per `@Claude/CLAUDE-Gemeinsam.md`). Repo-spezifisches gehört in die CLAUDE.md des Repos.
 -->
@@ -30,10 +31,11 @@ Entwickler: Hubert Bieder (Hubi, hubert@bieders.de). Sprache in Antworten, Komme
 | `PHB`  | PythonHB              | Python                                   | beide        |
 | `Auf`  | woyV27                | Auftragsabwicklung, aktuelle Version V27 | beide        |
 | `V26`  | woyV26                | Auftragsabwicklung Vorjahr (eingefroren) | beide        |
+| `AEF`  | AufV27                | AuftragEF: Neubau auf EF, WPF und MAUI   | beide        |
 | `Desk` | –                     | Windows-spezifische Software             | nur MARS     |
 
 - In Pfaden, Doku und Code immer die Kurznamen verwenden, nie die GitHub-Namen.
-- Abhängigkeitsrichtung: `Maui` → `Net`, `Auf` → `Net` (Net hängt von keinem anderen Repo ab).
+- Abhängigkeitsrichtung: `Maui` → `Net`, `Auf` → `Net`, `AEF` → `Net` (Net hängt von keinem anderen Repo ab).
 - NuGet-Versionen zentral in `Directory.Packages.props` (Central Package Management), keine `Version=` im csproj.
   Sicherheits-Pins: `Net/docs/NuGet-Sicherheit.md`.
 - Bauen/Ausliefern mit `mk` (MdsTools) → `<Repo>/scripts/Make.ps1`.

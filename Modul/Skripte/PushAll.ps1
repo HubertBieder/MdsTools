@@ -43,6 +43,8 @@
     2.6.0    2026-11-26  Hubi/Claude   Auf wird nur unter Windows committet/gepusht; auf macOS/Linux ist es ein
                                        Spiegel und wird übersprungen (Warnung bei lokalen Änderungen)
     2.7.0    2026-11-30  Hubi/Claude   V26 (woyV26, Vorjahr) ebenfalls nur unter Windows; Auf ist jetzt woyV27
+    2.7.1    2026-12-01  Hubi/Claude   AEF (AufV27, AuftragEF) wird auf beiden Systemen committet und gepusht
+                                       (kein Spiegel); nur Kommentar, Ablauf unverändert
 #>
 [CmdletBinding()]
 param(
@@ -51,11 +53,12 @@ param(
     [switch]$SkipConfigBackup
 )
 
-$ScriptVersion = '2.7.0'
+$ScriptVersion = '2.7.1'
 
 # 2026-11-26 Hubi/Claude: Repos, die nur unter Windows (MARS) geändert werden. Auf macOS/Linux sind sie
 # ein reiner Spiegel (CloneAll holt sie), PushAll committet und pusht dort nichts - sonst entstehen auf
 # dem Server Commits vom Mac und der Push von MARS wird abgelehnt.
+# 2026-12-01 Hubi/Claude: AEF (AufV27) steht bewusst nicht hier - PwSh, Libs und Maui entstehen auch auf macOS.
 $NurWindows = @('Auf', 'V26')
 
 $onWindows = ($PSVersionTable.PSEdition -eq 'Desktop') -or $IsWindows
