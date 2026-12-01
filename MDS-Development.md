@@ -21,6 +21,7 @@
 | 2026-11-30 | 1.10    | Hubert Bieder/Claude | `Auf` ist ab 01.12.2026 die aktuelle Version V27 (woyV27); das Vorjahr woyV26 liegt in `V26` |
 | 2026-12-01 | 1.11    | Hubert Bieder/Claude | Neues Repo `AEF` (AufV27, AuftragEF) in CloneAll, auf beiden Systemen änderbar |
 | 2026-12-01 | 1.12    | Hubert Bieder/Claude | CloneAll überträgt `Auf` nicht mehr von selbst, nur noch mit `-Repos Auf` bzw. CloneAuf |
+| 2026-12-01 | 1.13    | Hubert Bieder/Claude | CloneAll holt ohne `-Repos` nur noch Mds, Net, Maui, PHB, AEF; `Auf` und `V26` bleiben auf MARS (nur mit `-Repos`) |
 
 ## Inhalt und Abgrenzung
 
@@ -197,6 +198,8 @@ Die globalen Skripte (`Modul/Skripte/` in diesem Repo, installiert nach `$mdsRep
 GitHub-Repo → Kurzname. Vorhandene Repos werden per `pull --ff-only` aktualisiert statt gelöscht; bei lokalen
 Änderungen bricht das Skript mit Warnung ab. Hat CloneAll das Repo Mds neu geklont oder neue Commits geholt,
 ruft es danach sofort `Mds/Install.ps1` auf (gilt auch für `clone` und CloneMDS).
+Ohne `-Repos` holt CloneAll Mds, Net, Maui, PHB und AEF; `Auf` und `V26` bleiben auf MARS und kommen nur
+ausdrücklich (`-Repos Auf`, `-Repos V26`, CloneAuf).
 
 ```powershell
 # 2026-10-31 Hubi/Claude: GitHub-Repo -> lokaler Kurzname

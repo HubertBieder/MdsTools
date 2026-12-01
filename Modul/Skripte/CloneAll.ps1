@@ -13,8 +13,9 @@
     $env:DEV_REPOS übersteuert.
 
 .PARAMETER Repos
-    Kurznamen oder GitHub-Namen. Standard: Mds, Net, Maui, PHB, V26, AEF.
-    Auf steht in der Repo-Tabelle, wird aber nur auf ausdrückliche Angabe geholt (-Repos Auf).
+    Kurznamen oder GitHub-Namen. Standard: Mds, Net, Maui, PHB, AEF.
+    Auf und V26 stehen in der Repo-Tabelle, werden aber nur auf ausdrückliche Angabe geholt
+    (-Repos Auf bzw. -Repos V26); sie bleiben auf MARS.
 
 .EXAMPLE
     ./CloneAll.ps1
@@ -46,13 +47,15 @@
     3.11.0   2026-12-01  Hubi/Claude   Neues Repo AufV27 -> Repos/AEF (AuftragEF)
     3.12.0   2026-12-01  Hubi/Claude   Auf wird ohne -Repos nicht mehr übertragen (nur noch ausdrücklich:
                                        -Repos Auf bzw. CloneAuf.ps1)
+    3.13.0   2026-12-01  Hubi/Claude   Auch V26 nur noch ausdrücklich (-Repos V26); Standard: Mds, Net, Maui,
+                                       PHB, AEF - Auf und V26 bleiben auf MARS
 #>
 [CmdletBinding()]
 param(
     [string[]]$Repos = @()
 )
 
-$ScriptVersion = '3.12.0'
+$ScriptVersion = '3.13.0'
 $GitHubUser    = 'HubertBieder'
 # 2026-11-21 Hubi/Claude: ohne "User@" in der URL - GitHub leitet sonst um (Warnung bei jedem fetch/pull).
 #            Die Anmeldung läuft über den Credential-Helper.
@@ -69,9 +72,10 @@ $RepoTable = [ordered]@{
     'AufV27'         = 'AEF'    # 2026-12-01 Hubi/Claude: AuftragEF (Neubau auf Entity Framework, WPF, MAUI)
 }
 
-# 2026-12-01 Hubi/Claude: Repos, die ein Lauf ohne -Repos nicht mehr holt oder aktualisiert. Sie bleiben in
-# der Tabelle, damit ein ausdrücklicher Aufruf (CloneAll.ps1 -Repos Auf, CloneAuf.ps1) weiter funktioniert.
-$NurAufAnforderung = @('Auf')
+# 2026-12-01 Hubi/Claude: Repos, die ein Lauf ohne -Repos nicht mehr holt oder aktualisiert (Auf und V26
+# bleiben auf MARS). Sie bleiben in der Tabelle, damit ein ausdrücklicher Aufruf (CloneAll.ps1 -Repos Auf,
+# -Repos V26, CloneAuf.ps1) weiter funktioniert.
+$NurAufAnforderung = @('Auf', 'V26')
 
 # 2026-11-26 Hubi/Claude: Frühere Ordnernamen, die es neben den Kurznamen nicht mehr geben soll
 # (zusätzlich zu den GitHub-Namen aus der Repo-Tabelle). Nur für die Warnung am Ende.
