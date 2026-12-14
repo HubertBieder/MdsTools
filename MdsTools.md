@@ -387,8 +387,10 @@ erkennbar: `scripts/_<Name>.ps1`. Dateien ohne Präfix (z. B. `Make.ps1`, Hilfss
 | Mds  | `run back[up] [Repo] [-Force] [-Verbose]` | `scripts/_backup.ps1` | global: Repo als `<Repo>_yyyyMMdd.zip` sichern – angegebenes Repo, sonst das aktuelle, außerhalb der Repos Mds; `-Force` erstellt ein vorhandenes Tagesarchiv neu |
 | Mds  | `run mds install` | `scripts/_install.ps1` | global: `Mds/Install.ps1` in eigenem pwsh-Prozess (Modul, Profil, globale Skripte); danach neue Shell |
 | Mds  | `run mars [-Go]` | `scripts/_mars.ps1` | global, nur macOS: MARS bei Bedarf per Wake-on-LAN wecken (LAN `192.168.104.59`), hängende Freigaben `woyCode`/`woyAufInstall` lösen und neu einbinden; `-Go` wechselt nach `/Volumes/woyCode` |
-| Auf  | `run auf auto [-MitDatenbank]` | `scripts/_auto.ps1`  | bauen (`mk auf`), lokal kopieren, woyControlCenter starten            |
-| Auf  | `run auf copy [t\|s\|p]`     | `scripts/_copy.ps1`    | Deck nach InstallDir: lokal, TEST-SRV, SQL-SRV (`p` = PROD = SQL-SRV) |
+| Auf  | `run auf make`               | `scripts/_make.ps1`    | alles neu bauen (`mk auf`): `Bin\InstallDir`, `Bin\Net10`, `Bin\Admin`, danach Prüfung |
+| Auf  | `run auf auto [-MitDatenbank]` | `scripts/_auto.ps1`  | `run auf make`, lokal kopieren, `wcc --Update` als Administrator (auf diesem Rechner installieren) |
+| Auf  | `run auf copy [t\|s\|p]`     | `scripts/_copy.ps1`    | `Bin\InstallDir` ins InstallDir: lokal, TEST-SRV, SQL-SRV (`p` = PROD = SQL-SRV) |
+| AEF  | `run aef make` / `auto` / `copy [t\|s\|p]` | `scripts/_make.ps1` … | wie Auf, aber `Bin\V27` statt `Bin\Net10` (`mk aef +dscta`)            |
 | Auf  | `run auf update t\|p`        | `scripts/_update.ps1`  | Update auf TEST bzw. PROD über die Remote-Shell ([RemoteShell.md](RemoteShell.md)) |
 | Auf  | `run auf version [-Verbose]` | `scripts/_version.ps1` | Versionen aus `Dateiliste.txt` an allen Stellen                       |
 | Auf  | `run auf backup`             | `scripts/_backup.ps1`  | Repo als `Auf_yyyyMMdd.zip` sichern, Pfad und Größe ausgeben          |
@@ -549,7 +551,7 @@ geladen; `$mdsWoy` ist dort `0`. Entwicklungsroot ist `C:\woyCode`, Laufzeit-Roo
 | R = Release   | Auf2000V26, TapiServer                                | `Net10`                  |
 | A = Admin     | AdminRDM, AdminControl, woyArtImport, Lizenz, Monitor | `Admin`                  |
 | S = ServiceNT | AufServiceNT, woyRest.ServiceHost                     | `ServiceNT`              |
-| C = Control   | woyControlCenter                                      | `UpdateService`          |
+| C = Control   | woyControlCenter, wcc                                 | `InstallDir`             |
 | T = PSwoyTask | cmdAuftrag, cmdPrint                                  | `PowerShell\woyTask\Bin` |
 | P = RepApp    | RepApp, Signatur                                      | `RepApp`                 |
 | U = Update    | UpdateGuid, TestGuid                                  | `Update`                 |
@@ -561,10 +563,10 @@ Auswahl**; bei `mk auf +r` oder einem einzelnen Programm geschieht dort nichts.
 
 | Skript     | Inhalt                                                                                                 |
 | ---------- | ------------------------------------------------------------------------------------------------------ |
-| `Init.ps1` | Prozesse beenden (`Clear-WoyProcess`), `Net10`, `UpdateService`, `ServiceNT`, `Admin` löschen,         |
+| `Init.ps1` | Prozesse beenden (`Clear-WoyProcess`), `Net10`, `InstallDir`, `ServiceNT`, `Admin` löschen,            |
 |            | `Version.cs` schreiben (`Write-WoyVersionCS`); ein Fehler bricht vor dem Bauen ab                      |
 | `Post.ps1` | nur wenn alle Programme gebaut wurden: Bibliotheken, Schemastände, Bilder, woyTask-Paket kopieren,     |
-|            | ZIPs ins Deck `UpdateService`, AufAPI/MyRepApp/MyArtikel/MyOrderApp aus `C:\woyCode\Net`,              |
+|            | ZIPs ins Deck `InstallDir`, AufAPI/MyRepApp/MyArtikel/MyOrderApp aus `C:\woyCode\Net`,              |
 |            | `Dateiliste.txt` (`Write-DateiListe`), `Backup-Develop`, Commit und Push (`git` direkt)                |
 
 Die Hilfsfunktionen `Clear-WoyProcess`, `Write-WoyVersionCS` und `Write-DateiListe` stehen in
@@ -623,7 +625,8 @@ Rechner- und serverbezogene Abläufe liegen als `scripts/_<Name>.ps1` im jeweili
 #### run auf copy – Installationsverzeichnis verteilen
 
 `Auf/scripts/_copy.ps1` kopiert das Deck
-`$RepoBin\UpdateService` (entsteht bei `mk auf`) inkrementell in das `InstallDir` des Ziels. Der erste
+`$RepoBin\InstallDir` (entsteht bei `run auf make` bzw. `mk auf`; bis 14.12.2026 `Bin\UpdateService`)
+inkrementell in das `InstallDir` des Ziels. Der erste
 Buchstabe des Ziels reicht.
 
 | Aufruf           | Ziel                                                        |
@@ -636,12 +639,13 @@ Buchstabe des Ziels reicht.
 Für Freigaben meldet sich das Skript mit `Get-WoyCredential 'server'` an. Es definiert die globalen Funktionen
 `Publish-Auf2000 [<Ziel>]` und `Get-WoyServerShare <Ziel>`, die danach in der Sitzung aufrufbar bleiben.
 
-#### run auf auto, version, desktop
+#### run auf make, auto, version, desktop
 
 | Aufruf                       | Skript         | Inhalt                                                                                  |
 | ---------------------------- | -------------- | --------------------------------------------------------------------------------------- |
-| `run auf auto`               | `_auto.ps1`    | `Make.ps1` (= `mk auf`), bei Erfolg `_copy.ps1` lokal, dann woyControlCenter als Admin  |
-|                              |                | (`KEEPPID=<PID> OhneDBF`, mit `-MitDatenbank` `Installieren`)                           |
+| `run auf make`               | `_make.ps1`    | `Make.ps1` (= `mk auf`), danach Prüfung von `Bin\InstallDir`, `Bin\Net10`, `Bin\Admin`   |
+| `run auf auto`               | `_auto.ps1`    | `_make.ps1`, bei Erfolg `_copy.ps1` lokal, dann wcc als Administrator                   |
+|                              |                | (`KEEPPID=<PID> --Update`, mit `-MitDatenbank` `--Install`)                             |
 | `run auf version`            | `_version.ps1` | Version aus `Dateiliste.txt`: Deck, lokal (InstallDir, Config), SQL-SRV, TEST-SRV        |
 | `run auf desktop`            | `_desktop.ps1` | alle Desktop-Verknüpfungen: D@, D0–D5 auf die run-Skripte, C, M, T, S, R auf die         |
 |                              |                | Programme in `$RepoBin`                                                                 |
