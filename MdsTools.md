@@ -387,6 +387,7 @@ erkennbar: `scripts/_<Name>.ps1`. Dateien ohne Präfix (z. B. `Make.ps1`, Hilfss
 | Mds  | `run back[up] [Repo] [-Force] [-Verbose]` | `scripts/_backup.ps1` | global: Repo als `<Repo>_yyyyMMdd.zip` sichern – angegebenes Repo, sonst das aktuelle, außerhalb der Repos Mds; `-Force` erstellt ein vorhandenes Tagesarchiv neu |
 | Mds  | `run mds install` | `scripts/_install.ps1` | global: `Mds/Install.ps1` in eigenem pwsh-Prozess (Modul, Profil, globale Skripte); danach neue Shell |
 | Mds  | `run mars [-Go]` | `scripts/_mars.ps1` | global, nur macOS: MARS bei Bedarf per Wake-on-LAN wecken (LAN `192.168.104.59`), hängende Freigaben `woyCode`/`woyAufInstall` lösen und neu einbinden; `-Go` wechselt nach `/Volumes/woyCode` |
+| Mds  | `run hosts [-Liste]` | `scripts/_hosts.ps1` | global: trägt `SQL-SRV` (`192.168.50.17`) und `TEST-SRV` (`192.168.50.28`) in die hosts-Datei ein, nur wenn sie fehlen oder abweichen; Sicherung `hosts.bak`, Windows mit UAC-Abfrage, macOS mit sudo |
 | Auf  | `run auf make`               | `scripts/_make.ps1`    | alles neu bauen (`mk auf`): `Bin\InstallDir`, `Bin\Net10`, `Bin\Admin`, danach Prüfung |
 | Auf  | `run auf auto [-MitDatenbank]` | `scripts/_auto.ps1`  | `run auf make`, lokal kopieren, `wcc --Update` als Administrator (auf diesem Rechner installieren) |
 | Auf  | `run auf copy [t\|s\|p]`     | `scripts/_copy.ps1`    | `Bin\InstallDir` ins InstallDir: lokal, TEST-SRV, SQL-SRV (`p` = PROD = SQL-SRV) |
