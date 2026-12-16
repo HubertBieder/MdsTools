@@ -16,6 +16,7 @@
 #               15.11.2026 Hubi/Claude: mars@, test@, prod@ oeffnen die Remote-Shell (woyShell.ps1 aus Modul/Skripte)
 #               15.11.2026 Hubi/Claude: Admin-Shell startet in $mdsRepos statt C:\Windows\System32
 #               16.12.2026 Hubi/Claude: Set-Video schaltet die LG-Monitore auf den anderen Rechner um (DDC/CI)
+#               16.12.2026 Hubi/Claude: Set-Video ueber LG-Code 0xF4 (DP 1 = 208, USB-C = 210), -Code 0x60 optional
 #========================================================================================
 
 # MdsTools setzt beim Laden UTF-8-Ausgabe, die globalen $mds*-Variablen und den PATH auf $mdsBin.
@@ -53,7 +54,8 @@ function mars@ { Open-WoyShell MARS $args }
 function test@ { Open-WoyShell TEST $args }
 function prod@ { Open-WoyShell PROD $args }
 
-# 2026-12-16 Hubi/Claude: KVM-Ersatz fuer die LG-Monitore (VCP 0x60 = Input Source)
+# 2026-12-16 Hubi/Claude: KVM-Ersatz fuer die LG-Monitore. Die LG Ultra HD schalten nur ueber
+# ihren eigenen Code 0xF4 (m1ddc: input-alt); ueber 0x60 melden sie Eingang 0 und springen zurueck.
 function Set-Video {
     <#
     .SYNOPSIS
@@ -62,28 +64,36 @@ function Set-Video {
         Prämisse: Jeder Rechner schaltet nur von sich weg.
           LUNA (macOS, USB-C)         -> DisplayPort (MARS)   über m1ddc
           MARS (Windows, DisplayPort) -> USB-C (LUNA)         über dxva2.dll (DDC/CI)
-        Verwendet VCP-Code 0x60 (Input Source).
+        Standard ist der LG-Code 0xF4: DP 1 = 208 (getestet auf LUNA), USB-C = 210.
+        Mit -Code 0x60 (MCCS Input Source): DP 1 = 15, USB-C = 27.
     .PARAMETER Value
-        Überschreibt den Eingangswert (zum Testen, z. B. des USB-C-Werts auf MARS).
+        Überschreibt den Eingangswert (zum Testen).
+    .PARAMETER Code
+        VCP-Code: 0xF4 (LG, Standard) oder 0x60 (MCCS).
     .PARAMETER Display
         Nur bestimmte Monitore umschalten (1-basiert). Standard: alle.
     .EXAMPLE
         Set-Video
     .EXAMPLE
-        Set-Video -Value 26 -Display 1     # USB-C-Wert auf MARS testen
+        Set-Video -Display 2               # nur Monitor 2 (zum Testen)
+    .EXAMPLE
+        Set-Video -Code 0x60 -Display 2    # auf MARS: USB-C über MCCS-Code (27) testen
     #>
     [CmdletBinding(SupportsShouldProcess)]
     param(
         [int]   $Value,
+        [ValidateSet(0xF4, 0x60)]
+        [int]   $Code = 0xF4,
         [int[]] $Display
     )
 
-    # Eingangswerte (VCP 0x60)
-    $InputDisplayPort = 15   # 0x0F – getestet auf LUNA
-    $InputUsbC        = 27   # 0x1B – noch zu bestätigen auf MARS
+    # Eingangswerte je Code
+    $InputDisplayPort = if ($Code -eq 0xF4) { 208 } else { 15 }   # 208 getestet auf LUNA
+    $InputUsbC        = if ($Code -eq 0xF4) { 210 } else { 27 }   # noch zu bestätigen auf MARS
 
     if ($IsMacOS) {
-        $target = if ($PSBoundParameters.ContainsKey('Value')) { $Value } else { $InputDisplayPort }
+        $target  = if ($PSBoundParameters.ContainsKey('Value')) { $Value } else { $InputDisplayPort }
+        $control = if ($Code -eq 0xF4) { 'input-alt' } else { 'input' }
 
         $m1ddc = Get-Command m1ddc -ErrorAction SilentlyContinue
         if (-not $m1ddc) { throw "m1ddc nicht gefunden. Installieren mit: brew install m1ddc" }
@@ -97,7 +107,7 @@ function Set-Video {
         $count = 0
         foreach ($id in $ids) {
             if ($PSCmdlet.ShouldProcess("Monitor $id", "Eingang auf $target setzen")) {
-                & m1ddc display $id set input $target | Out-Null
+                & m1ddc display $id set $control $target | Out-Null
                 Write-Verbose "Monitor $id -> $target"
                 $count++
             }
@@ -173,7 +183,7 @@ public static class MdsDdc
         }
 
         if ($PSCmdlet.ShouldProcess("Monitore", "Eingang auf $target setzen")) {
-            $res = [MdsDdc]::Set(0x60, [uint32]$target, [int[]]$Display)
+            $res = [MdsDdc]::Set([byte]$Code, [uint32]$target, [int[]]$Display)
             $res | ForEach-Object { Write-Verbose $_ }
             if ($res | Where-Object { $_ -match 'Fehler' }) { $res | Write-Warning }
             Write-Host "MARS: $($res.Count) Monitor(e) auf USB-C (LUNA) umgeschaltet (Wert $target)."
