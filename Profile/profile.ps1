@@ -15,6 +15,7 @@
 #               14.11.2026 Hubi/Claude: maui oeffnet den Maui-Workspace (Maui.code-workspace) in VS Code
 #               15.11.2026 Hubi/Claude: mars@, test@, prod@ oeffnen die Remote-Shell (woyShell.ps1 aus Modul/Skripte)
 #               15.11.2026 Hubi/Claude: Admin-Shell startet in $mdsRepos statt C:\Windows\System32
+#               16.12.2026 Hubi/Claude: Set-Video schaltet die LG-Monitore auf den anderen Rechner um (DDC/CI)
 #========================================================================================
 
 # MdsTools setzt beim Laden UTF-8-Ausgabe, die globalen $mds*-Variablen und den PATH auf $mdsBin.
@@ -51,6 +52,137 @@ function Open-WoyShell([string] $rechner, [object[]] $rest) {
 function mars@ { Open-WoyShell MARS $args }
 function test@ { Open-WoyShell TEST $args }
 function prod@ { Open-WoyShell PROD $args }
+
+# 2026-12-16 Hubi/Claude: KVM-Ersatz fuer die LG-Monitore (VCP 0x60 = Input Source)
+function Set-Video {
+    <#
+    .SYNOPSIS
+        Schaltet die LG-Monitore auf den jeweils anderen Rechner um.
+    .DESCRIPTION
+        Prämisse: Jeder Rechner schaltet nur von sich weg.
+          LUNA (macOS, USB-C)         -> DisplayPort (MARS)   über m1ddc
+          MARS (Windows, DisplayPort) -> USB-C (LUNA)         über dxva2.dll (DDC/CI)
+        Verwendet VCP-Code 0x60 (Input Source).
+    .PARAMETER Value
+        Überschreibt den Eingangswert (zum Testen, z. B. des USB-C-Werts auf MARS).
+    .PARAMETER Display
+        Nur bestimmte Monitore umschalten (1-basiert). Standard: alle.
+    .EXAMPLE
+        Set-Video
+    .EXAMPLE
+        Set-Video -Value 26 -Display 1     # USB-C-Wert auf MARS testen
+    #>
+    [CmdletBinding(SupportsShouldProcess)]
+    param(
+        [int]   $Value,
+        [int[]] $Display
+    )
+
+    # Eingangswerte (VCP 0x60)
+    $InputDisplayPort = 15   # 0x0F – getestet auf LUNA
+    $InputUsbC        = 27   # 0x1B – noch zu bestätigen auf MARS
+
+    if ($IsMacOS) {
+        $target = if ($PSBoundParameters.ContainsKey('Value')) { $Value } else { $InputDisplayPort }
+
+        $m1ddc = Get-Command m1ddc -ErrorAction SilentlyContinue
+        if (-not $m1ddc) { throw "m1ddc nicht gefunden. Installieren mit: brew install m1ddc" }
+
+        # Ausgabe: "[1] LG Ultra HD (UUID)"
+        $ids = & m1ddc display list |
+            ForEach-Object { if ($_ -match '^\[(\d+)\]') { [int]$Matches[1] } }
+        if ($Display) { $ids = $ids | Where-Object { $_ -in $Display } }
+        if (-not $ids) { Write-Warning "Keine Monitore gefunden."; return }
+
+        $count = 0
+        foreach ($id in $ids) {
+            if ($PSCmdlet.ShouldProcess("Monitor $id", "Eingang auf $target setzen")) {
+                & m1ddc display $id set input $target | Out-Null
+                Write-Verbose "Monitor $id -> $target"
+                $count++
+            }
+        }
+        # bei -WhatIf keine Erfolgsmeldung
+        if ($count) { Write-Host "LUNA: $count Monitor(e) auf DisplayPort (MARS) umgeschaltet (Wert $target)." }
+    }
+    elseif ($IsWindows) {
+        $target = if ($PSBoundParameters.ContainsKey('Value')) { $Value } else { $InputUsbC }
+
+        # C#-Hilfsklasse nur einmal je Sitzung uebersetzen
+        if (-not ('MdsDdc' -as [type])) {
+            Add-Type -TypeDefinition @'
+using System;
+using System.Collections.Generic;
+using System.Runtime.InteropServices;
+
+public static class MdsDdc
+{
+    [StructLayout(LayoutKind.Sequential, CharSet = CharSet.Unicode)]
+    public struct PHYSICAL_MONITOR
+    {
+        public IntPtr hPhysicalMonitor;
+        [MarshalAs(UnmanagedType.ByValTStr, SizeConst = 128)]
+        public string szPhysicalMonitorDescription;
+    }
+
+    delegate bool MonitorEnumProc(IntPtr hMonitor, IntPtr hdc, IntPtr lprc, IntPtr data);
+
+    [DllImport("user32.dll")]
+    static extern bool EnumDisplayMonitors(IntPtr hdc, IntPtr clip, MonitorEnumProc proc, IntPtr data);
+    [DllImport("dxva2.dll", SetLastError = true)]
+    static extern bool GetNumberOfPhysicalMonitorsFromHMONITOR(IntPtr hMonitor, out uint count);
+    [DllImport("dxva2.dll", SetLastError = true)]
+    static extern bool GetPhysicalMonitorsFromHMONITOR(IntPtr hMonitor, uint count, [Out] PHYSICAL_MONITOR[] monitors);
+    [DllImport("dxva2.dll", SetLastError = true)]
+    static extern bool SetVCPFeature(IntPtr hMonitor, byte code, uint value);
+    [DllImport("dxva2.dll", SetLastError = true)]
+    static extern bool DestroyPhysicalMonitors(uint count, PHYSICAL_MONITOR[] monitors);
+
+    // Setzt VCP-Code auf allen (oder ausgewählten, 1-basiert) Monitoren
+    public static string[] Set(byte code, uint value, int[] only)
+    {
+        var results = new List<string>();
+        int index = 0;
+        MonitorEnumProc cb = (h, dc, r, d) =>
+        {
+            uint n;
+            if (GetNumberOfPhysicalMonitorsFromHMONITOR(h, out n) && n > 0)
+            {
+                var arr = new PHYSICAL_MONITOR[n];
+                if (GetPhysicalMonitorsFromHMONITOR(h, n, arr))
+                {
+                    foreach (var m in arr)
+                    {
+                        index++;
+                        if (only != null && only.Length > 0 && Array.IndexOf(only, index) < 0) continue;
+                        bool ok = SetVCPFeature(m.hPhysicalMonitor, code, value);
+                        results.Add(string.Format("[{0}] {1}: {2}", index,
+                            m.szPhysicalMonitorDescription, ok ? "OK" : "Fehler " + Marshal.GetLastWin32Error()));
+                    }
+                    DestroyPhysicalMonitors(n, arr);
+                }
+            }
+            return true;
+        };
+        EnumDisplayMonitors(IntPtr.Zero, IntPtr.Zero, cb, IntPtr.Zero);
+        GC.KeepAlive(cb);
+        return results.ToArray();
+    }
+}
+'@
+        }
+
+        if ($PSCmdlet.ShouldProcess("Monitore", "Eingang auf $target setzen")) {
+            $res = [MdsDdc]::Set(0x60, [uint32]$target, [int[]]$Display)
+            $res | ForEach-Object { Write-Verbose $_ }
+            if ($res | Where-Object { $_ -match 'Fehler' }) { $res | Write-Warning }
+            Write-Host "MARS: $($res.Count) Monitor(e) auf USB-C (LUNA) umgeschaltet (Wert $target)."
+        }
+    }
+    else {
+        throw "Set-Video unterstützt nur macOS (LUNA) und Windows (MARS)."
+    }
+}
 
 # Anaconda-Basisordner: Windows systemweit, macOS per Homebrew (brew install --cask anaconda)
 $condaRoot = if ($IsWindows) { "C:\ProgramData\Anaconda" } elseif ($IsMacOS) { "/opt/homebrew/anaconda3" } else { $null }
