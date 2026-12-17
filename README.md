@@ -25,13 +25,14 @@ denselben Befehlen:
 
 ## Dokumente
 
-| Dokument                                       | Inhalt                                                                                                              |
-| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
-| [MDS-Development.md](MDS-Development.md)       | **Systematik**: Systeme, PowerShell 7, Verzeichnisstruktur macOS/Windows, `DEV_<NAME>`, Repos und ihre Konventionen |
-| [MdsTools.md](MdsTools.md)                     | **Modul**: Aufbau, Variablen, `go`/`mk`/`run`/`Show-Mds`, Cmdlets, Auftragsabwicklung (Windows)                     |
-| [RemoteShell.md](RemoteShell.md)               | **Remote-Shell**: PowerShell auf MARS/TEST/PROD über AufServiceNT, `mars@`/`test@`/`prod@`, Update – auch von LUNA |
-| [Luna.md](Luna.md) / [Mars.md](Mars.md)        | **Offene Aufgaben**: erst allgemein und LUNA, danach MARS in einem Stück                                            |
-| [Anaconda.md](Anaconda.md)                     | **Python**: Anaconda-Installation macOS/Windows, Umgebungen py314/py313/py315, Profil-Befehle `py`/`pyb`            |
+| Dokument                                 | Inhalt                                                                                                              |
+| ---------------------------------------- | ------------------------------------------------------------------------------------------------------------------- |
+| [MDS-Development.md](MDS-Development.md) | **Systematik**: Systeme, PowerShell 7, Verzeichnisstruktur macOS/Windows, `DEV_<NAME>`, Repos und ihre Konventionen |
+| [MdsTools.md](MdsTools.md)               | **Modul**: Aufbau, Variablen, `go`/`mk`/`run`/`Show-Mds`, Cmdlets, Auftragsabwicklung (Windows)                     |
+| [RemoteShell.md](RemoteShell.md)         | **Remote-Shell**: PowerShell auf MARS/TEST/PROD über AufServiceNT, `mars@`/`test@`/`prod@`, Update – auch von LUNA  |
+| [Luna.md](Luna.md) / [Mars.md](Mars.md)  | **Offene Aufgaben**: erst allgemein und LUNA, danach MARS in einem Stück                                            |
+| [Profile/Video.md](Profile/Video.md)     | **Monitore**: `Set-Video`/`Get-Video`, LG-Monitore per DDC/CI zwischen LUNA und MARS umschalten, Stand              |
+| [Anaconda.md](Anaconda.md)               | **Python**: Anaconda-Installation macOS/Windows, Umgebungen py314/py313/py315, Profil-Befehle `py`/`pyb`            |
 
 ## Schnellstart
 
@@ -40,11 +41,11 @@ Voraussetzung: PowerShell 7.6. Wir bleiben auf der LTS-Linie **7.6** (.NET 10); 
 `Update-PowerShell7.cmd` (Doppelklick, läuft in Windows PowerShell 5.1 als Administrator) die PowerShell 7,
 unter macOS `Update-PowerShell` (`-Last`, `-Version 7.6.10`):
 
-| Aufruf                                   | Wirkung                                                                 |
-| ---------------------------------------- | ----------------------------------------------------------------------- |
-| `Update-PowerShell7.cmd`                 | keine PowerShell 7: Warnung, neueste installieren; sonst Version und ob es eine neuere gibt |
-| `Update-PowerShell7.cmd -Last`           | in jedem Fall die neueste 7.6.x installieren                            |
-| `Update-PowerShell7.cmd -Version 7.6.4`  | diese Version installieren                                              |
+| Aufruf                                  | Wirkung                                                                                     |
+| --------------------------------------- | ------------------------------------------------------------------------------------------- |
+| `Update-PowerShell7.cmd`                | keine PowerShell 7: Warnung, neueste installieren; sonst Version und ob es eine neuere gibt |
+| `Update-PowerShell7.cmd -Last`          | in jedem Fall die neueste 7.6.x installieren                                                |
+| `Update-PowerShell7.cmd -Version 7.6.4` | diese Version installieren                                                                  |
 
 Ohne Administratorrechte bricht `Update-PowerShell7.ps1` nach einer Warnung ab.
 
@@ -86,6 +87,7 @@ Mds/
    Modul/MdsTools/            # das Modul (Manifest, SkriptModule, MdsSkripte)
    Modul/Skripte/             # globale Skripte (CloneAll, PushAll, …) → $mdsRepos
    Profile/profile.ps1        # wird nach $PROFILE kopiert
+   Profile/Video.ps1/.md      # Set-Video/Get-Video: LG-Monitore zwischen LUNA und MARS umschalten
    RemoteShell.md             # Remote-Shell (woyShell.ps1, mars@/test@/prod@)
    scripts/                   # globale run-Skripte (run backup, run mds install, run mars)
    tests/                     # Pester-Tests

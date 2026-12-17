@@ -139,6 +139,7 @@ wie `Resolve-MdsPath` müssen nicht exportiert werden.
       Skripte/                 # globale Skripte (CloneAll, PushAll, …) → $mdsRepos
    Profile/
       profile.ps1              # wird nach $PROFILE kopiert
+      Video.ps1                # Set-Video, Get-Video (lädt profile.ps1 aus dem Repo), siehe Video.md
    scripts/                    # globale run-Skripte (_backup.ps1), gelten in allen Repos
    tests/                      # Pester-Tests (Invoke-Pester ./tests)
    PSScriptAnalyzerSettings.psd1  # bewusst ausgeschlossene Analyzer-Regeln
