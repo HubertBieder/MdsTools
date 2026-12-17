@@ -8,6 +8,7 @@
 #   2026-11-02  Hubi/Claude  Invoke-Make: Gruppen, Init.ps1/Post.ps1, Logdatei
 #   2026-11-02  Hubi/Claude  Invoke-Make: Init.ps1/Post.ps1 nicht bei einzelnem Programm
 #   2026-12-01  Hubi/Claude  Publish-DotNet: MAUI-Windows als Release (Debug nur mit -IsDebug)
+#   2026-12-17  Hubi/Claude  Publish-DotNet: MAUI-Windows mit FastStart im Projekt wird veroeffentlicht (ReadyToRun)
 #
 # Oeffentlich: Publish-DotNet, Build-Project, Clear-BinFolder, Invoke-Make
 #======================================================================
@@ -612,8 +613,20 @@ function Publish-DotNet {
                 }
                 # MAUI-Windows: immer BUILD (kein Publish) -> framework-dependent,
                 # vermeidet den nicht ladbaren Runtime-Pack (NETSDK1112).
+                # 2026-12-17 Hubi/Claude: Ausnahme Schnellstart. Kennt das Projekt den Schalter
+                # FastStart (eigene PropertyGroup mit RuntimeIdentifier, SelfContained und
+                # PublishReadyToRun, z. B. AEF/AuftragNET), wird als Release mit -p:FastStart=true
+                # VEROEFFENTLICHT: eigenstaendig und vorkompiliert. Der RID steht dann im Projekt
+                # (nur fuers Programm), der normale Restore laedt den Runtime-Pack; kein -r, kein
+                # separater Restore.
+                $isFastStart = $false
                 if ($isMauiWindows) {
                     $doIT = "build"
+                    if (-not $Build -and -not $IsDebug -and
+                        (Select-String -LiteralPath $csProj -Pattern '\$\(FastStart\)' -Quiet)) {
+                        $isFastStart = $true
+                        $doIT = "publish"
+                    }
                 }
                 # -Verbose des Aufrufers auswerten (CmdletBinding setzt VerbosePreference).
                 # Mit -Verbose: Terminal-Logger mit vollem Build-Log.
@@ -663,7 +676,11 @@ function Publish-DotNet {
                     # uebergeben: das MAUI-SDK setzt den RuntimeIdentifier (win-x64,
                     # CoreCLR) selbst. Mit "-r win-x64" wuerde stattdessen der fuer
                     # .NET 10 nicht existierende Mono-Runtime-Pack angefordert (NU1102).
-                    if ($frame.ToLowerInvariant().Contains("-windows")) {
+                    if ($isFastStart) {
+                        # Schnellstart (siehe oben): Publish mit FastStart, eigenstaendig und ReadyToRun.
+                        $arguments = @($doIT, $csProj, "-c", $config, $tl, "-f", $frame, "-p:FastStart=true", "-o:$TargetDir")
+                    }
+                    elseif ($frame.ToLowerInvariant().Contains("-windows")) {
                         # Der vom SDK hergeleitete RID win-x64 wird beim impliziten
                         # Restore ueber Projektverweise auch auf die Mono-Ziel-
                         # frameworks (android/ios) referenzierter MAUI-Bibliotheken
