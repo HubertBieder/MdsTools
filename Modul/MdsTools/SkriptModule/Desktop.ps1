@@ -3,10 +3,11 @@
 # Beschreibung: Positionen der Desktop-Symbole (Verknuepfungen, Dateien, Ordner) je
 #               Bildschirm speichern und wiederherstellen.
 #               Windows: Shell-COM (IFolderView des Desktops), macOS: Finder ueber osascript.
-#               Speicherdatei: $mdsConfig/Desktop/<rechner>.json (luna.json, mars.json).
+#               Speicherdatei: $mdsData/Desktop/<rechner>.json (luna.json, mars.json; bis 18.12.2026 $mdsConfig/Desktop).
 #
 # Versionshistorie:
 #   2026-11-12  Hubi/Claude  Erstellt (8.4.0)
+#   2026-12-18  Hubi/Claude  Speicherdatei in $mdsData/Desktop, alte Datei wird verschoben (8.7.1)
 #
 # Oeffentlich: Save-Desktop, Restore-Desktop
 #======================================================================
@@ -362,12 +363,28 @@ function Get-DesktopDefaultName {
     ([Environment]::MachineName -split '\.')[0].ToLowerInvariant()
 }
 
-# [intern] Pfad der Speicherdatei: Name ohne Pfad -> $mdsConfig/Desktop/<Name>.json, sonst Pfad selbst.
+# [intern] Pfad der Speicherdatei: Name ohne Pfad -> $mdsData/Desktop/<Name>.json, sonst Pfad selbst.
+# 2026-12-18 Hubi/Claude: Daten statt Config (keine Unterordner in Root/Config); eine Datei am frueheren Ort
+# $mdsConfig/Desktop wird beim ersten Zugriff verschoben, der leere Ordner entfernt.
 function Get-DesktopFile([string] $Name) {
     if ($Name -match '[\\/]' -or $Name.EndsWith('.json', [StringComparison]::OrdinalIgnoreCase)) {
         return $Name
     }
-    Join-Path (Join-Path $mdsConfig 'Desktop') "$Name.json"
+    $datei = Join-Path (Join-Path $mdsData 'Desktop') "$Name.json"
+    $altOrdner = Join-Path $mdsConfig 'Desktop'
+    $alt = Join-Path $altOrdner "$Name.json"
+    if (-not (Test-Path -LiteralPath $datei) -and (Test-Path -LiteralPath $alt)) {
+        try {
+            New-Item -ItemType Directory -Force -Path (Split-Path $datei) | Out-Null
+            Move-Item -LiteralPath $alt -Destination $datei
+            Remove-Item -LiteralPath (Join-Path $altOrdner '.DS_Store') -Force -ErrorAction SilentlyContinue
+            if (-not (Get-ChildItem -LiteralPath $altOrdner -Force)) { Remove-Item -LiteralPath $altOrdner }
+        }
+        catch {
+            return $alt
+        }
+    }
+    $datei
 }
 
 # [intern] Bildschirm, in dem die Mitte von X/Y/Width/Height liegt; sonst der naechste.
@@ -427,7 +444,7 @@ function Resolve-DesktopRect([object] $Item, [object[]] $SavedScreens, [object[]
 
 <#
 .SYNOPSIS
-    Speichert die Positionen der Desktop-Symbole je Bildschirm in $mdsConfig/Desktop/<rechner>.json.
+    Speichert die Positionen der Desktop-Symbole je Bildschirm in $mdsData/Desktop/<rechner>.json.
 .DESCRIPTION
     Windows: alle Symbole des Desktops (eigener und oeffentlicher Desktop, Papierkorb, ...).
     macOS: alle Objekte auf dem Finder-Schreibtisch; das Terminal braucht beim ersten Aufruf

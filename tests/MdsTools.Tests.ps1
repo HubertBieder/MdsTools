@@ -694,11 +694,11 @@ Describe 'push, clone und Show-Alias' {
 
 
 Describe 'Save-Desktop und Restore-Desktop (ohne echten Desktop)' {
-    It 'Standarddatei ist der Rechnername klein in $mdsConfig/Desktop' {
+    It 'Standarddatei ist der Rechnername klein in $mdsData/Desktop' {
         InModuleScope MdsTools {
             $name = ([Environment]::MachineName -split '\.')[0].ToLowerInvariant()
             Get-DesktopDefaultName | Should -Be $name
-            Get-DesktopFile $name | Should -Be (Join-Path (Join-Path $mdsConfig 'Desktop') "$name.json")
+            Get-DesktopFile $name | Should -Be (Join-Path (Join-Path $mdsData 'Desktop') "$name.json")
             Get-DesktopFile 'x/y.json' | Should -Be 'x/y.json'
         }
     }

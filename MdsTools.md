@@ -49,6 +49,7 @@
 | 2026-11-29 | 0.43    | Hubert Bieder/Claude | 8.5.0: Windows: `$mdsWoyRoot` (`D:\woySystems`); `$mdsWoySrc`, `$mdsWoyBin`, `$mdsWoyRun` entfallen |
 | 2026-12-01 | 0.44    | Hubert Bieder/Claude | 8.6.0: `mk` baut MAUI-Programme unter Windows als Release (Debug nur mit `-IsDebug`) |
 | 2026-12-17 | 0.45    | Hubert Bieder/Claude | 8.7.0: `mk` veröffentlicht MAUI-Programme mit Schalter `FastStart` im Projekt unter Windows (eigenständig, ReadyToRun) |
+| 2026-12-18 | 0.46    | Hubert Bieder/Claude | 8.7.1: `Save-Desktop`/`Restore-Desktop` speichern in `$mdsData/Desktop` (keine Unterordner in Root/Config), alte Datei wird verschoben |
 | 2026-11-15 | 0.43    | Hubert Bieder/Claude | `$mdsCloud` (iCloud `Documents/Config`), `$mdsWoyShell` (Remote-Shell) und ihre Zeilen in `Show-Mds`; `woyShell.ps1` unter `Modul/Skripte` |
 | 2026-11-15 | 0.44    | Hubert Bieder/Claude | `run mds install`; `run auf update test\|prod`, `run auf copy p` (= SQL-SRV); Remote-Shell in [RemoteShell.md](RemoteShell.md) |
 
@@ -513,7 +514,7 @@ Papierkorb …) je Bildschirm, z. B. *Home Assistant* auf dem zweiten Bildschirm
 Offene Fenster werden nicht gespeichert.
 
 ```powershell
-Save-Desktop                    # -> $mdsConfig/Desktop/<rechner>.json, z. B. luna.json, mars.json
+Save-Desktop                    # -> $mdsData/Desktop/<rechner>.json, z. B. luna.json, mars.json
 Save-Desktop vortrag            # weitere Anordnung -> vortrag.json
 Restore-Desktop                 # Symbole an die gespeicherten Stellen setzen
 Restore-Desktop -WhatIf         # nur anzeigen, was verschoben würde
